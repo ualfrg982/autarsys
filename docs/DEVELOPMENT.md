@@ -1,15 +1,13 @@
-# Flujo de desarrollo recomendado
+# Flujo de desarrollo
 
-1. Cambia una sola capa cada vez.
-2. Ejecuta `make clean && make kernel` después de cambios de bajo nivel.
-3. Comprueba el ELF con `readelf -h -l -S build/autarsys.elf` y `nm -n build/autarsys.elf`.
-4. Cuando haya ISO disponible, prueba primero con `make run-uefi`.
-5. Usa COM1 para mensajes de depuración, no para escribir directamente sobre la pantalla.
-6. Reproduce errores en QEMU antes de probar en el portátil físico.
-7. No uses aún una memoria USB ni un disco físico como destino de escrituras: el driver de bloques y el VFS todavía no existen.
+1. Revisa `git status` y el código de la capa antes de editar.
+2. Consulta `PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md` y `ROADMAP.md`; para almacenamiento o seguridad, consulta también sus documentos dedicados.
+3. Haz cambios pequeños y por capa. No introduzcas dependencia del kernel Linux ni accesos de hardware desde la shell.
+4. El Makefile define `make kernel`, `make iso`, `make run`, `make run-uefi`, `make check-tools`, `make clean` y `make help`. Consulta `ENVIRONMENT.md` para dependencias y límites actuales.
+5. No hay suite ni objetivo automatizado de pruebas. Si compilas o ejecutas QEMU, indica exactamente el comando y resultado; no infieras éxito.
+6. Usa imágenes QEMU para futuras pruebas de escritura. No pruebes sobre discos físicos.
+7. Preserva los cambios del usuario. No hagas commits ni pushes sin autorización explícita.
 
-## Qué confirma el build actual
+## Registro de validación documental
 
-`make kernel` compila y enlaza el ELF x86-64 de forma freestanding. El script de enlace separa las solicitudes de Limine en un segmento `RW`, el código en `RX`, los datos constantes en `R` y los datos mutables en `RW`.
-
-El entorno de esta generación no dispone de QEMU, xorriso ni acceso de red para descargar Limine; por tanto, el ISO y el arranque en emulador aún deben validarse en el equipo de desarrollo después de instalar las dependencias.
+La auditoría que estableció esta documentación leyó el Makefile, el linker, la configuración Limine, fuentes, cabeceras y documentación. No ejecutó compilaciones, tests ni QEMU. El estado de implementación se basa en la presencia del código fuente, no en validación de runtime.

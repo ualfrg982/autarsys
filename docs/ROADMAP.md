@@ -1,31 +1,35 @@
-# Hoja de ruta de Autarsys
+# Hoja de ruta
 
-## 0.1 — Arranque y consola gráfica (incluido)
-Limine, kernel x86-64, framebuffer, fuente bitmap, terminal estática y salida serie.
+Los estados describen el código inspeccionado, no una promesa de validación de compilación o ejecución. **IMPLEMENTADO** significa que existe código fuente para la capacidad indicada; no afirma que se haya probado en esta auditoría.
 
-## 0.2 — Base de CPU y teclado
-GDT/IDT, excepciones, interrupciones, controlador de temporizador, entrada de teclado en QEMU y buffer de línea. Construir la primera shell interactiva (`help`, `clear`, `echo`, `version`).
+## 0.1 — Arranque y consola (**IMPLEMENTADO**)
 
-## 0.3 — Gestión de memoria
-Mapa de memoria de Limine, allocator físico, memoria virtual, heap y pruebas de asignación.
+Limine base revision 3, kernel C freestanding, terminal de escritura en framebuffer, fuente 5x7 y diagnóstico COM1. No hay entrada de usuario; el prompt es decorativo.
 
-## 0.4 — Capa de bloques virtual
-Imagen de disco QEMU, lectura/escritura de bloques, flush y pruebas de errores. Todavía sin tocar discos físicos.
+## 0.2 — CPU, teclado y shell (**PLANIFICADO**)
 
-## 0.5 — AFS de solo lectura
-Superblocks, bitmap, nodos y directorios; listar y leer archivos desde una imagen de prueba.
+GDT/IDT, excepciones, interrupciones y temporizador; teclado, buffer editable y shell mínima (`help`, `clear`, `echo`, `version`). Ninguna de estas capacidades está implementada.
 
-## 0.6 — AFS de escritura
-Crear, renombrar, editar y borrar archivos/directorios; comprobación de consistencia y recuperación tras apagados abruptos.
+## 0.3 — Memoria (**PLANIFICADO**)
 
-## 0.7 — VFS, comandos y editor
-VFS propio, `/home/<usuario>`, `ls`, `cd`, `pwd`, `mkdir`, `rmdir`, `touch`, `cat`, `edit`, `rm`, `find` y `tree`.
+Mapa de memoria Limine, asignación física/virtual y heap.
 
-## 0.8 — Instalación y Live inicial
-Diseño GPT: ESP FAT32 + volumen AFS. Para Live temprano, cargar imagen AFS como módulo a RAM; inicialmente no persistente.
+## 0.4 — Bloques y pruebas en QEMU (**PROPUESTO**)
 
-## 0.9 — Cifrado y autenticación
-Integrar biblioteca criptográfica, KDF de contraseña, cifrado autenticado, generador aleatorio y flujo de recuperación. Solo después de estabilizar AFS.
+Imagen virtual, lectura/escritura/flush y pruebas. VirtIO-blk aparece como candidato en notas de drivers; interfaz y elección del dispositivo aún deben concretarse.
 
-## 1.0 — Hardware seleccionado
-Controlador de almacenamiento del SSD elegido (NVMe o AHCI), USB xHCI + Mass Storage para USB persistente, apagado/reinicio y pruebas sobre el portátil. Añadir después audio y control de brillo si el hardware lo permite.
+## 0.5–0.7 — AFS, VFS y archivos (**PLANIFICADO**)
+
+Leer AFS, luego escritura y recuperación; después VFS, home, directorios, editor, búsquedas y `tree`. El formato y sus mecanismos de recuperación siguen siendo diseño preliminar.
+
+## 0.8 — Instalación y modo Live (**PROPUESTO**)
+
+GPT con ESP FAT32 y volumen AFS; primero imagen AFS en RAM. La persistencia Live requiere USB host, Mass Storage y bloques.
+
+## 0.9 — Cifrado y autenticación (**PLANIFICADO**)
+
+Tras estabilizar almacenamiento, evaluar biblioteca, KDF, aleatoriedad, cifrado autenticado y recuperación. El cifrado no existe actualmente.
+
+## 1.0 — Hardware y funciones de plataforma (**PENDIENTE DE DECISIÓN**)
+
+Elegir hardware de almacenamiento real y prioridades para USB, audio, brillo, volumen, beep, música, apagado/reinicio y restauración. Son objetivos, no funciones implementadas.
