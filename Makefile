@@ -96,9 +96,23 @@ $(ISO_IMAGE): $(KERNEL_ELF) $(LIMINE_TOOL) boot/limine.conf
 run: $(ISO_IMAGE)
 	$(QEMU) $(QEMU_FLAGS) -cdrom $(ISO_IMAGE) -boot d
 
-run-uefi: $(ISO_IMAGE)
-	@test -n "$(OVMF_CODE)" || (echo "OVMF not found. Install the 'ovmf' package or set OVMF_CODE=/path/to/OVMF_CODE.fd"; exit 1)
-	$(QEMU) $(QEMU_FLAGS) -bios $(OVMF_CODE) -cdrom $(ISO_IMAGE)
+run-uefi: build/autarsys.iso
+	@test -n "$(OVMF_CODE)" || \
+	    (echo "ERROR: No se encuentra OVMF_CODE. Instala ovmf." && exit 1)
+
+	@test -n "$(OVMF_VARS_TEMPLATE)" || \
+	    (echo "ERROR: No se encuentra OVMF_VARS. Instala ovmf." && exit 1)
+
+	@test -f "$(OVMF_VARS)" || \
+	    cp "$(OVMF_VARS_TEMPLATE)" "$(OVMF_VARS)"
+
+	qemu-system-x86_64 \
+	    -machine q35 \
+	    -m 512M \
+	    -serial stdio \
+	    -drive if=pflash,format=raw,readonly=on,file="$(OVMF_CODE)" \
+	    -drive if=pflash,format=raw,file="$(OVMF_VARS)" \
+	    -cdrom build/autarsys.iso
 
 check-tools:
 	@for tool in $(CC) make curl tar xorriso; do command -v $$tool >/dev/null || { echo "Missing tool: $$tool"; exit 1; }; done
