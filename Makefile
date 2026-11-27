@@ -1,3 +1,13 @@
+OVMF_CODE ?= $(firstword $(wildcard \
+    /usr/share/OVMF/OVMF_CODE_4M.fd \
+    /usr/share/OVMF/OVMF_CODE.fd))
+
+OVMF_VARS_TEMPLATE ?= $(firstword $(wildcard \
+    /usr/share/OVMF/OVMF_VARS_4M.fd \
+    /usr/share/OVMF/OVMF_VARS.fd))
+
+OVMF_VARS := build/OVMF_VARS.fd
+
 .DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
 
