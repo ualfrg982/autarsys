@@ -31,6 +31,7 @@ SOURCES := \
     kernel/main.c \
     kernel/boot/limine_requests.c \
     kernel/arch/x86_64/serial.c \
+    kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \
     kernel/console/terminal.c \

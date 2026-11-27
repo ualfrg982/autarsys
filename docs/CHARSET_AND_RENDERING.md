@@ -1,0 +1,46 @@
+# Autarsys Mono: charset y renderizado
+
+## Fuente
+
+**Autarsys Mono** es la fuente bitmap de la terminal: 128 glifos de 5×7. Los vectores de origen están en `kernel/console/font5x7_vectors.txt`; la tabla compilada está en `kernel/console/font5x7.c`, con constantes e interfaz en `include/autarsys/font.h`. La imagen de referencia presente en el repositorio es `kernel/console/font5x7-16x.png`; es solo documentación visual y no se compila como recurso. El archivo acompañante `font5x7-16x.png:Zone.Identifier` es metadato de Windows.
+
+Cada glifo contiene siete valores `uint8_t`, uno por fila. Solo se usan sus cinco bits bajos: el bit 4 dibuja la columna izquierda y el bit 0 la derecha; valor 1 significa primer plano. Los controles 0–7 tienen vectores vacíos. La tabla usa inicializadores designados por `AUTARSYS_CHAR_*`, y mayúsculas/minúsculas tienen entradas distintas. `font5x7_get(uint8_t)` devuelve siete filas; valores mayores que 127 devuelven el glifo `?` (índice 79).
+
+## Tabla de códigos internos
+
+Los índices son códigos Autarsys, no ASCII ni posiciones Unicode. Los nombres C completos llevan el prefijo `AUTARSYS_CHAR_`.
+
+| Índices | Asignación por índice |
+|---|---|
+| 0–7 | 0 NUL, 1 DEL, 2 SPACE, 3 LF, 4 BACKSPACE, 5 TAB, 6 CR, 7 ESC |
+| 8–15 | 8 A, 9 LOWER_A, 10 B, 11 LOWER_B, 12 C, 13 LOWER_C, 14 D, 15 LOWER_D |
+| 16–23 | 16 E, 17 LOWER_E, 18 F, 19 LOWER_F, 20 G, 21 LOWER_G, 22 H, 23 LOWER_H |
+| 24–31 | 24 I, 25 LOWER_I, 26 J, 27 LOWER_J, 28 K, 29 LOWER_K, 30 L, 31 LOWER_L |
+| 32–39 | 32 M, 33 LOWER_M, 34 N, 35 LOWER_N, 36 O, 37 LOWER_O, 38 P, 39 LOWER_P |
+| 40–47 | 40 Q, 41 LOWER_Q, 42 R, 43 LOWER_R, 44 S, 45 LOWER_S, 46 T, 47 LOWER_T |
+| 48–55 | 48 U, 49 LOWER_U, 50 V, 51 LOWER_V, 52 W, 53 LOWER_W, 54 X, 55 LOWER_X |
+| 56–63 | 56 Y, 57 LOWER_Y, 58 Z, 59 LOWER_Z, 60 Ñ, 61 ñ, 62 Ç, 63 ç |
+| 64–71 | 64 Á, 65 á, 66 É, 67 é, 68 Í, 69 í, 70 Ó, 71 ó |
+| 72–79 | 72 Ú, 73 ú, 74 Ü, 75 ü, 76 ¡, 77 !, 78 ¿, 79 ? |
+| 80–87 | 80 1, 81 2, 82 3, 83 4, 84 5, 85 6, 86 7, 87 8 |
+| 88–95 | 88 9, 89 0, 90 ., 91 ,, 92 :, 93 ;, 94 -, 95 _ |
+| 96–103 | 96 <, 97 >, 98 (, 99 ), 100 [, 101 ], 102 {, 103 } |
+| 104–111 | 104 /, 105 \\, 106 ', 107 ", 108 *, 109 ×, 110 +, 111 = |
+| 112–119 | 112 ^, 113 °, 114 $, 115 &, 116 €, 117 ¢, 118 %, 119 @ |
+| 120–127 | 120 BOX_OUTLINE (cuadro vacío), 121 VERTICAL_LINE, 122 FULL_BLOCK, 123 CHECKERBOARD, 124 HASH (#), 125 NOT (¬), 126 HEART (♥), 127 SMILEY (☻) |
+
+## Conversión de texto
+
+`terminal_write(const char *)` y `terminal_write_line(const char *)` reciben cadenas UTF-8 terminadas en NUL. `kernel/console/charset.c` decodifica secuencias UTF-8 válidas y convierte los puntos de código soportados mediante `autarsys_code_from_unicode()`. Se admiten ASCII representado por la tabla, letras españolas (incluidas Ñ/Ç y vocales acentuadas), ¡ ¿ × ° € ¢ ¬ ♥ y ☻. El resto se convierte a `?`. No se normaliza el caso. Los glifos 120–123 se envían por código interno; no se asignaron equivalencias Unicode.
+
+Una secuencia UTF-8 inválida produce `?` y consume un byte, de modo que siempre hay progreso. El decodificador comprueba cada byte de continuación antes de leer el siguiente y rechaza formas sobrelargas, sustitutos y valores fuera de Unicode. ASCII `|` se convierte al código `VERTICAL_LINE` (121). Como NUL termina las cadenas C, no se puede enviar dentro de `terminal_write`; para código 0 u otros códigos arbitrarios se usa `terminal_write_codes(codes, length)`.
+
+## Códigos de control y API de terminal
+
+`terminal_put_char(uint8_t)` procesa los controles antes de buscar un glifo: NUL, DEL y ESC no hacen nada; SPACE dibuja celda vacía y avanza; LF avanza línea; BACKSPACE retrocede si es posible y borra; TAB inserta cuatro espacios; CR vuelve a columna cero. No se interpretan secuencias ANSI. `terminal_write_codes()` procesa cada byte como código Autarsys con longitud explícita; los códigos 128–255 usan el glifo de reemplazo.
+
+La separación es: fuente (`font5x7.c`) almacena patrones; charset (`charset.c`) convierte Unicode/UTF-8; terminal controla cursor, colores y controles; framebuffer (`framebuffer.c`) pinta píxeles físicos usando el pitch de Limine. COM1 continúa usando cadenas ASCII propias y no pasa por esta conversión.
+
+## Escalado 4×
+
+`AUTARSYS_PIXEL_SCALE` se define una sola vez en `include/autarsys/graphics.h`. Las coordenadas lógicas de glifo/celda se convierten a bloques físicos de 4×4. El glifo mide 20×28 píxeles físicos; la celda lógica mide 6×8 con separación, por tanto su celda física es 24×32. `terminal_init()` calcula columnas/filas desde el ancho/alto real del framebuffer. `framebuffer_put_pixel()` mantiene su contrato de coordenadas físicas; `framebuffer_fill_rect()` también recibe coordenadas físicas y recorta rectángulos al borde, incluidos los restos de resoluciones que no sean múltiplos de 24×32.

@@ -21,6 +21,8 @@ struct framebuffer {
 int framebuffer_init(const struct limine_framebuffer *source);
 void framebuffer_clear(uint32_t rgb);
 void framebuffer_put_pixel(uint64_t x, uint64_t y, uint32_t rgb);
+void framebuffer_fill_rect(uint64_t x, uint64_t y, uint64_t width,
+                           uint64_t height, uint32_t rgb);
 uint64_t framebuffer_width(void);
 uint64_t framebuffer_height(void);
 

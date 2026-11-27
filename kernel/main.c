@@ -40,10 +40,10 @@ void kmain(void) {
 
     terminal_clear(COLOR_BLACK);
     terminal_set_colors(COLOR_CYAN, COLOR_BLACK);
-    terminal_write_line("+----------------------------------------------+");
-    terminal_write_line("|                 AUTARSYS 0.1                 |");
-    terminal_write_line("|          A SMALL OPERATING SYSTEM            |");
-    terminal_write_line("+----------------------------------------------+");
+    terminal_write_line("+--------------------------------------+");
+    terminal_write_line("|             AUTARSYS 0.1             |");
+    terminal_write_line("|       A SMALL OPERATING SYSTEM       |");
+    terminal_write_line("+--------------------------------------+");
     terminal_write_line("");
 
     terminal_set_colors(COLOR_GREEN, COLOR_BLACK);

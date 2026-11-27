@@ -8,6 +8,7 @@
 - **DECIDIDO:** AFS será propio (nombre provisional). El cifrado será una capa separada; formato propio no significa cifrado.
 - **DECIDIDO:** no depender del kernel Linux. Reutilizar bibliotecas especializadas si su licencia e integración freestanding son adecuadas.
 - **DECIDIDO:** un Live inicial puede leer una imagen en RAM. Persistencia USB requiere drivers USB host, almacenamiento masivo y acceso a bloques.
+- **DECIDIDO:** la interfaz gráfica usa Autarsys Mono 5×7 y códigos internos de 7 bits; texto C convencional pasa por conversión UTF-8 y códigos directos quedan disponibles para futuros drivers de entrada. Cada píxel lógico se escala 4× al framebuffer físico.
 
 ## Propuestas existentes
 

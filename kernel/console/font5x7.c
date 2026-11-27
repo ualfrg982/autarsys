@@ -1,69 +1,140 @@
 #include <autarsys/font.h>
 
-/* Compact 5x7 bitmap font. Lowercase is intentionally rendered as uppercase
- * for this first boot milestone; a fuller font can be added later. */
-static const uint8_t glyph_space[7] = {0, 0, 0, 0, 0, 0, 0};
-static const uint8_t glyph_question[7] = {14, 17, 1, 2, 4, 0, 4};
-static const uint8_t glyph_dot[7] = {0, 0, 0, 0, 0, 6, 6};
-static const uint8_t glyph_comma[7] = {0, 0, 0, 0, 6, 6, 4};
-static const uint8_t glyph_colon[7] = {0, 6, 6, 0, 6, 6, 0};
-static const uint8_t glyph_dash[7] = {0, 0, 0, 31, 0, 0, 0};
-static const uint8_t glyph_slash[7] = {1, 2, 2, 4, 8, 8, 16};
-static const uint8_t glyph_exclaim[7] = {4, 4, 4, 4, 4, 0, 4};
-static const uint8_t glyph_underscore[7] = {0, 0, 0, 0, 0, 0, 31};
-static const uint8_t glyph_equal[7] = {0, 31, 0, 31, 0, 0, 0};
-static const uint8_t glyph_lparen[7] = {2, 4, 8, 8, 8, 4, 2};
-static const uint8_t glyph_rparen[7] = {8, 4, 2, 2, 2, 4, 8};
-static const uint8_t glyph_gt[7] = {16, 8, 4, 2, 4, 8, 16};
-static const uint8_t glyph_lt[7] = {1, 2, 4, 8, 4, 2, 1};
-static const uint8_t glyph_hash[7] = {10, 31, 10, 10, 31, 10, 0};
-static const uint8_t glyph_plus[7] = {0, 4, 4, 31, 4, 4, 0};
-
-static const uint8_t letters[26][7] = {
-    {14,17,17,31,17,17,17}, /* A */ {30,17,17,30,17,17,30},
-    {14,17,16,16,16,17,14}, /* C */ {30,17,17,17,17,17,30},
-    {31,16,16,30,16,16,31}, /* E */ {31,16,16,30,16,16,16},
-    {14,17,16,23,17,17,15}, /* G */ {17,17,17,31,17,17,17},
-    {14,4,4,4,4,4,14}, /* I */ {7,2,2,2,18,18,12},
-    {17,18,20,24,20,18,17}, /* K */ {16,16,16,16,16,16,31},
-    {17,27,21,21,17,17,17}, /* M */ {17,25,21,19,17,17,17},
-    {14,17,17,17,17,17,14}, /* O */ {30,17,17,30,16,16,16},
-    {14,17,17,17,21,18,13}, /* Q */ {30,17,17,30,20,18,17},
-    {15,16,16,14,1,1,30}, /* S */ {31,4,4,4,4,4,4},
-    {17,17,17,17,17,17,14}, /* U */ {17,17,17,17,17,10,4},
-    {17,17,17,21,21,21,10}, /* W */ {17,17,10,4,10,17,17},
-    {17,17,10,4,4,4,4}, /* Y */ {31,1,2,4,8,16,31}
+/* Autarsys Mono glyphs: seven rows, five active bits per row. */
+static const uint8_t glyphs[AUTARSYS_CHAR_COUNT][AUTARSYS_FONT_HEIGHT] = {
+    [AUTARSYS_CHAR_NUL] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_DEL] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_SPACE] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_LF] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_BACKSPACE] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_TAB] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_CR] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_ESC] = {0, 0, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_A] = {14, 17, 17, 31, 17, 17, 17},
+    [AUTARSYS_CHAR_LOWER_A] = {0, 0, 14, 1, 15, 17, 15},
+    [AUTARSYS_CHAR_B] = {30, 17, 17, 30, 17, 17, 30},
+    [AUTARSYS_CHAR_LOWER_B] = {16, 16, 22, 25, 17, 17, 30},
+    [AUTARSYS_CHAR_C] = {14, 17, 16, 16, 16, 17, 14},
+    [AUTARSYS_CHAR_LOWER_C] = {0, 0, 14, 17, 16, 17, 14},
+    [AUTARSYS_CHAR_D] = {30, 9, 9, 9, 9, 9, 30},
+    [AUTARSYS_CHAR_LOWER_D] = {3, 1, 13, 19, 17, 17, 15},
+    [AUTARSYS_CHAR_E] = {31, 16, 16, 30, 16, 16, 31},
+    [AUTARSYS_CHAR_LOWER_E] = {16, 0, 14, 17, 31, 16, 14},
+    [AUTARSYS_CHAR_F] = {31, 16, 16, 30, 16, 16, 16},
+    [AUTARSYS_CHAR_LOWER_F] = {6, 9, 8, 28, 8, 8, 8},
+    [AUTARSYS_CHAR_G] = {14, 16, 16, 19, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_G] = {0, 13, 19, 17, 15, 1, 30},
+    [AUTARSYS_CHAR_H] = {17, 17, 17, 31, 17, 17, 17},
+    [AUTARSYS_CHAR_LOWER_H] = {16, 16, 22, 25, 17, 17, 17},
+    [AUTARSYS_CHAR_I] = {14, 4, 4, 4, 4, 4, 14},
+    [AUTARSYS_CHAR_LOWER_I] = {4, 0, 12, 4, 4, 4, 14},
+    [AUTARSYS_CHAR_J] = {15, 2, 2, 2, 18, 18, 12},
+    [AUTARSYS_CHAR_LOWER_J] = {4, 0, 12, 4, 4, 4, 24},
+    [AUTARSYS_CHAR_K] = {17, 17, 18, 28, 18, 17, 17},
+    [AUTARSYS_CHAR_LOWER_K] = {16, 16, 18, 18, 20, 26, 17},
+    [AUTARSYS_CHAR_L] = {16, 16, 16, 16, 16, 16, 31},
+    [AUTARSYS_CHAR_LOWER_L] = {24, 8, 8, 8, 8, 9, 6},
+    [AUTARSYS_CHAR_M] = {27, 21, 21, 21, 21, 21, 17},
+    [AUTARSYS_CHAR_LOWER_M] = {0, 0, 30, 21, 21, 21, 21},
+    [AUTARSYS_CHAR_N] = {17, 25, 21, 21, 21, 19, 17},
+    [AUTARSYS_CHAR_LOWER_N] = {0, 0, 22, 25, 17, 17, 17},
+    [AUTARSYS_CHAR_O] = {14, 17, 17, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_O] = {0, 0, 14, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_P] = {30, 17, 17, 30, 16, 16, 16},
+    [AUTARSYS_CHAR_LOWER_P] = {0, 22, 25, 17, 30, 16, 16},
+    [AUTARSYS_CHAR_Q] = {14, 17, 17, 17, 21, 18, 13},
+    [AUTARSYS_CHAR_LOWER_Q] = {0, 14, 18, 18, 15, 2, 2},
+    [AUTARSYS_CHAR_R] = {30, 17, 17, 30, 18, 17, 17},
+    [AUTARSYS_CHAR_LOWER_R] = {0, 0, 22, 25, 16, 16, 16},
+    [AUTARSYS_CHAR_S] = {14, 17, 16, 14, 1, 17, 14},
+    [AUTARSYS_CHAR_LOWER_S] = {0, 0, 14, 16, 14, 1, 30},
+    [AUTARSYS_CHAR_T] = {31, 4, 4, 4, 4, 4, 4},
+    [AUTARSYS_CHAR_LOWER_T] = {8, 8, 31, 8, 8, 9, 6},
+    [AUTARSYS_CHAR_U] = {17, 17, 17, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_U] = {0, 0, 17, 17, 17, 19, 13},
+    [AUTARSYS_CHAR_V] = {17, 17, 17, 17, 10, 10, 4},
+    [AUTARSYS_CHAR_LOWER_V] = {0, 0, 17, 17, 10, 10, 4},
+    [AUTARSYS_CHAR_W] = {17, 17, 21, 21, 21, 27, 17},
+    [AUTARSYS_CHAR_LOWER_W] = {0, 0, 17, 17, 21, 21, 11},
+    [AUTARSYS_CHAR_X] = {17, 17, 10, 4, 10, 17, 17},
+    [AUTARSYS_CHAR_LOWER_X] = {0, 0, 17, 10, 4, 10, 17},
+    [AUTARSYS_CHAR_Y] = {17, 17, 10, 4, 4, 4, 4},
+    [AUTARSYS_CHAR_LOWER_Y] = {0, 0, 17, 17, 15, 1, 30},
+    [AUTARSYS_CHAR_Z] = {31, 1, 2, 4, 8, 16, 31},
+    [AUTARSYS_CHAR_LOWER_Z] = {0, 0, 31, 2, 12, 16, 31},
+    [AUTARSYS_CHAR_NTILDE] = {31, 0, 17, 25, 21, 19, 17},
+    [AUTARSYS_CHAR_LOWER_NTILDE] = {14, 0, 22, 25, 17, 17, 17},
+    [AUTARSYS_CHAR_C_CEDILLA] = {14, 17, 16, 16, 17, 14, 4},
+    [AUTARSYS_CHAR_LOWER_C_CEDILLA] = {14, 17, 16, 17, 14, 4, 8},
+    [AUTARSYS_CHAR_A_ACUTE] = {7, 0, 14, 17, 31, 17, 17},
+    [AUTARSYS_CHAR_LOWER_A_ACUTE] = {6, 0, 14, 1, 15, 17, 15},
+    [AUTARSYS_CHAR_E_ACUTE] = {7, 0, 31, 16, 30, 16, 31},
+    [AUTARSYS_CHAR_LOWER_E_ACUTE] = {6, 0, 14, 17, 31, 16, 14},
+    [AUTARSYS_CHAR_I_ACUTE] = {7, 0, 14, 4, 4, 4, 14},
+    [AUTARSYS_CHAR_LOWER_I_ACUTE] = {6, 0, 12, 4, 4, 4, 14},
+    [AUTARSYS_CHAR_O_ACUTE] = {7, 0, 14, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_O_ACUTE] = {6, 0, 14, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_U_ACUTE] = {7, 0, 17, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_U_ACUTE] = {6, 0, 17, 17, 17, 19, 13},
+    [AUTARSYS_CHAR_U_UMLAUT] = {10, 0, 17, 17, 17, 17, 14},
+    [AUTARSYS_CHAR_LOWER_U_UMLAUT] = {10, 0, 17, 17, 17, 19, 13},
+    [AUTARSYS_CHAR_INVERTED_EXCLAMATION] = {4, 0, 4, 4, 4, 4, 4},
+    [AUTARSYS_CHAR_EXCLAMATION] = {4, 4, 4, 4, 4, 0, 4},
+    [AUTARSYS_CHAR_INVERTED_QUESTION] = {4, 0, 4, 8, 16, 17, 14},
+    [AUTARSYS_CHAR_QUESTION] = {14, 17, 1, 2, 4, 0, 4},
+    [AUTARSYS_CHAR_DIGIT_1] = {4, 12, 20, 4, 4, 4, 31},
+    [AUTARSYS_CHAR_DIGIT_2] = {14, 17, 1, 2, 4, 8, 31},
+    [AUTARSYS_CHAR_DIGIT_3] = {14, 17, 1, 6, 1, 17, 14},
+    [AUTARSYS_CHAR_DIGIT_4] = {17, 17, 17, 15, 1, 1, 1},
+    [AUTARSYS_CHAR_DIGIT_5] = {31, 16, 16, 30, 1, 17, 14},
+    [AUTARSYS_CHAR_DIGIT_6] = {14, 17, 16, 30, 17, 17, 14},
+    [AUTARSYS_CHAR_DIGIT_7] = {31, 1, 1, 2, 4, 4, 4},
+    [AUTARSYS_CHAR_DIGIT_8] = {14, 17, 17, 14, 17, 17, 14},
+    [AUTARSYS_CHAR_DIGIT_9] = {14, 17, 17, 15, 1, 1, 14},
+    [AUTARSYS_CHAR_DIGIT_0] = {14, 19, 21, 21, 21, 25, 14},
+    [AUTARSYS_CHAR_PERIOD] = {0, 0, 0, 0, 0, 0, 4},
+    [AUTARSYS_CHAR_COMMA] = {0, 0, 0, 0, 4, 4, 8},
+    [AUTARSYS_CHAR_COLON] = {0, 0, 0, 4, 0, 0, 4},
+    [AUTARSYS_CHAR_SEMICOLON] = {0, 0, 0, 4, 0, 4, 8},
+    [AUTARSYS_CHAR_HYPHEN] = {0, 0, 0, 31, 0, 0, 0},
+    [AUTARSYS_CHAR_UNDERSCORE] = {0, 0, 0, 0, 0, 0, 31},
+    [AUTARSYS_CHAR_LESS_THAN] = {0, 3, 12, 16, 12, 3, 0},
+    [AUTARSYS_CHAR_GREATER_THAN] = {0, 24, 6, 1, 6, 24, 0},
+    [AUTARSYS_CHAR_LEFT_PAREN] = {4, 8, 8, 8, 8, 8, 4},
+    [AUTARSYS_CHAR_RIGHT_PAREN] = {4, 2, 2, 2, 2, 2, 4},
+    [AUTARSYS_CHAR_LEFT_BRACKET] = {12, 8, 8, 8, 8, 8, 12},
+    [AUTARSYS_CHAR_RIGHT_BRACKET] = {6, 2, 2, 2, 2, 2, 6},
+    [AUTARSYS_CHAR_LEFT_BRACE] = {6, 8, 8, 16, 8, 8, 6},
+    [AUTARSYS_CHAR_RIGHT_BRACE] = {12, 2, 2, 1, 2, 2, 12},
+    [AUTARSYS_CHAR_SLASH] = {2, 2, 4, 4, 8, 8, 16},
+    [AUTARSYS_CHAR_BACKSLASH] = {8, 8, 4, 4, 2, 2, 1},
+    [AUTARSYS_CHAR_APOSTROPHE] = {4, 4, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_QUOTATION_MARK] = {10, 10, 0, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_ASTERISK] = {0, 10, 4, 31, 4, 10, 0},
+    [AUTARSYS_CHAR_MULTIPLICATION] = {0, 0, 10, 4, 10, 0, 0},
+    [AUTARSYS_CHAR_PLUS] = {0, 4, 4, 31, 4, 4, 0},
+    [AUTARSYS_CHAR_EQUALS] = {0, 0, 31, 0, 31, 0, 0},
+    [AUTARSYS_CHAR_CARET] = {4, 10, 17, 0, 0, 0, 0},
+    [AUTARSYS_CHAR_DEGREE] = {4, 10, 4, 14, 0, 0, 0},
+    [AUTARSYS_CHAR_DOLLAR] = {14, 21, 20, 14, 5, 21, 14},
+    [AUTARSYS_CHAR_AMPERSAND] = {12, 18, 18, 8, 21, 18, 13},
+    [AUTARSYS_CHAR_EURO] = {7, 8, 30, 8, 30, 8, 7},
+    [AUTARSYS_CHAR_CENT] = {4, 14, 21, 20, 21, 14, 4},
+    [AUTARSYS_CHAR_PERCENT] = {9, 21, 14, 4, 14, 21, 18},
+    [AUTARSYS_CHAR_AT] = {14, 17, 19, 21, 21, 19, 8},
+    [AUTARSYS_CHAR_BOX_OUTLINE] = {31, 17, 17, 17, 17, 17, 31},
+    [AUTARSYS_CHAR_VERTICAL_LINE] = {4, 4, 4, 4, 4, 4, 4},
+    [AUTARSYS_CHAR_FULL_BLOCK] = {31, 31, 31, 31, 31, 31, 31},
+    [AUTARSYS_CHAR_CHECKERBOARD] = {21, 10, 21, 10, 21, 10, 21},
+    [AUTARSYS_CHAR_HASH] = {10, 10, 31, 10, 31, 10, 10},
+    [AUTARSYS_CHAR_NOT] = {0, 0, 0, 31, 1, 1, 0},
+    [AUTARSYS_CHAR_HEART] = {0, 10, 31, 31, 14, 4, 0},
+    [AUTARSYS_CHAR_SMILEY] = {0, 0, 10, 0, 17, 14, 0},
 };
 
-static const uint8_t digits[10][7] = {
-    {14,17,19,21,25,17,14}, {4,12,4,4,4,4,14},
-    {14,17,1,2,4,8,31}, {30,1,1,14,1,1,30},
-    {2,6,10,18,31,2,2}, {31,16,16,30,1,1,30},
-    {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8},
-    {14,17,17,14,17,17,14}, {14,17,17,15,1,1,14}
-};
-
-const uint8_t *font5x7_get(char character) {
-    if (character >= 'a' && character <= 'z') character = (char)(character - 'a' + 'A');
-    if (character >= 'A' && character <= 'Z') return letters[(unsigned)(character - 'A')];
-    if (character >= '0' && character <= '9') return digits[(unsigned)(character - '0')];
-    switch (character) {
-        case ' ': return glyph_space;
-        case '?': return glyph_question;
-        case '.': return glyph_dot;
-        case ',': return glyph_comma;
-        case ':': return glyph_colon;
-        case '-': return glyph_dash;
-        case '/': return glyph_slash;
-        case '!': return glyph_exclaim;
-        case '_': return glyph_underscore;
-        case '=': return glyph_equal;
-        case '(': return glyph_lparen;
-        case ')': return glyph_rparen;
-        case '>': return glyph_gt;
-        case '<': return glyph_lt;
-        case '#': return glyph_hash;
-        case '+': return glyph_plus;
-        default: return glyph_question;
+const uint8_t *font5x7_get(uint8_t code) {
+    if (code >= AUTARSYS_CHAR_COUNT) {
+        return glyphs[AUTARSYS_CHAR_QUESTION];
     }
+    return glyphs[code];
 }

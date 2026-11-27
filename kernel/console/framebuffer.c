@@ -46,6 +46,22 @@ void framebuffer_put_pixel(uint64_t x, uint64_t y, uint32_t rgb) {
     *pixel = pack_rgb(rgb);
 }
 
+void framebuffer_fill_rect(uint64_t x, uint64_t y, uint64_t width,
+                           uint64_t height, uint32_t rgb) {
+    if (!fb_ready || width == 0 || height == 0 || x >= fb.width || y >= fb.height) return;
+    if (width > fb.width - x) width = fb.width - x;
+    if (height > fb.height - y) height = fb.height - y;
+
+    const uint32_t pixel_value = pack_rgb(rgb);
+    for (uint64_t row_index = 0; row_index < height; ++row_index) {
+        volatile uint32_t *row =
+            (volatile uint32_t *)(fb.address + (y + row_index) * fb.pitch);
+        for (uint64_t column = 0; column < width; ++column) {
+            row[x + column] = pixel_value;
+        }
+    }
+}
+
 void framebuffer_clear(uint32_t rgb) {
     if (!fb_ready) return;
     const uint32_t pixel_value = pack_rgb(rgb);

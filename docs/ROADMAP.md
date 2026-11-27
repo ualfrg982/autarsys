@@ -1,10 +1,10 @@
 # Hoja de ruta
 
-Los estados describen el código inspeccionado, no una promesa de validación de compilación o ejecución. **IMPLEMENTADO** significa que existe código fuente para la capacidad indicada; no afirma que se haya probado en esta auditoría.
+Los estados describen el código y las validaciones registradas. **IMPLEMENTADO** indica que existe código fuente; la validación de build o ejecución solo se considera realizada cuando se documenta explícitamente en la fase y en [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
-## 0.1 — Arranque y consola (**IMPLEMENTADO**)
+## 0.1 — Arranque y consola (**IMPLEMENTADO Y VALIDADO EN QEMU**)
 
-Limine base revision 3, kernel C freestanding, terminal de escritura en framebuffer, fuente 5x7 y diagnóstico COM1. No hay entrada de usuario; el prompt es decorativo.
+Limine base revision 3, kernel C freestanding, framebuffer, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8 y renderizado 4×. Build, ISO y arranque UEFI headless validados; la captura mostró la pantalla inicial y un binario diagnóstico temporal dibujó los glifos 8–127. `make run-uefi` estándar falla en este entorno al inicializar GTK. No hay entrada de usuario; el prompt sigue siendo decorativo. Ver [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
 
 ## 0.2 — CPU, teclado y shell (**PLANIFICADO**)
 
