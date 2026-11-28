@@ -1,0 +1,10 @@
+#ifndef AUTARSYS_CONFIG_H
+#define AUTARSYS_CONFIG_H
+
+#include <autarsys/keymap.h>
+
+#ifndef AUTARSYS_KEYBOARD_LAYOUT_DEFAULT
+#define AUTARSYS_KEYBOARD_LAYOUT_DEFAULT AUTARSYS_KEYBOARD_LAYOUT_ES
+#endif
+
+#endif

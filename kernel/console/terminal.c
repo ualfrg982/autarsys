@@ -14,6 +14,8 @@ static uint64_t cursor_row;
 static uint64_t columns;
 static uint64_t rows;
 static autarsys_color_t foreground = AUTARSYS_COLOR_WHITE;
+static uint32_t input_buffer[AUTARSYS_TERMINAL_INPUT_CAPACITY];
+static size_t input_length;
 static int ready;
 
 static void draw_character(uint64_t column, uint64_t row, uint8_t code) {
@@ -54,6 +56,7 @@ int terminal_init(void) {
 void terminal_clear(void) {
     cursor_column = 0;
     cursor_row = 0;
+    input_length = 0;
     framebuffer_clear(graphics_color_to_rgb(AUTARSYS_COLOR_BLACK));
 }
 
@@ -62,14 +65,26 @@ void terminal_set_foreground(autarsys_color_t color) {
     foreground = color;
 }
 
-static void advance_line(void) {
+static void advance_visual_row(void) {
     cursor_column = 0;
     ++cursor_row;
     /* Scrolling is deferred; clear the screen at the bottom. */
     if (cursor_row >= rows) {
         framebuffer_clear(graphics_color_to_rgb(AUTARSYS_COLOR_BLACK));
         cursor_row = 0;
+        input_length = 0;
     }
+}
+
+static void advance_logical_line(void) {
+    advance_visual_row();
+    input_length = 0;
+}
+
+static void draw_and_advance(uint8_t code) {
+    draw_character(cursor_column, cursor_row, code);
+    ++cursor_column;
+    if (cursor_column >= columns) advance_visual_row();
 }
 
 void terminal_put_char(uint8_t code) {
@@ -81,12 +96,14 @@ void terminal_put_char(uint8_t code) {
         case AUTARSYS_CHAR_ESC:
             return;
         case AUTARSYS_CHAR_LF:
-            advance_line();
+            advance_logical_line();
             return;
         case AUTARSYS_CHAR_CR:
+            input_length = 0;
             cursor_column = 0;
             return;
         case AUTARSYS_CHAR_BACKSPACE:
+            input_length = 0;
             if (cursor_column > 0) --cursor_column;
             draw_character(cursor_column, cursor_row, AUTARSYS_CHAR_SPACE);
             return;
@@ -99,9 +116,9 @@ void terminal_put_char(uint8_t code) {
             break;
     }
 
-    draw_character(cursor_column, cursor_row, code);
-    ++cursor_column;
-    if (cursor_column >= columns) advance_line();
+    /* Generic text output is outside the keyboard-editable line. */
+    input_length = 0;
+    draw_and_advance(code);
 }
 
 void terminal_write_codes(const uint8_t *codes, size_t length) {
@@ -123,4 +140,48 @@ void terminal_write(const char *text) {
 void terminal_write_line(const char *text) {
     terminal_write(text);
     terminal_put_char(AUTARSYS_CHAR_LF);
+}
+
+bool terminal_input_character(uint32_t codepoint) {
+    if (!ready || input_length >= AUTARSYS_TERMINAL_INPUT_CAPACITY) return false;
+
+    uint8_t code;
+    if (!autarsys_try_code_from_unicode(codepoint, &code)) return false;
+    if (code < AUTARSYS_CHAR_A && code != AUTARSYS_CHAR_SPACE) return false;
+
+    input_buffer[input_length++] = codepoint;
+    draw_and_advance(code);
+    return true;
+}
+
+void terminal_input_enter(void) {
+    if (!ready) return;
+    advance_logical_line();
+}
+
+void terminal_input_backspace(void) {
+    if (!ready || input_length == 0) return;
+
+    uint8_t removed_code;
+    if (!autarsys_try_code_from_unicode(input_buffer[input_length - 1u],
+                                        &removed_code) ||
+        (removed_code < AUTARSYS_CHAR_A &&
+         removed_code != AUTARSYS_CHAR_SPACE)) {
+        input_length = 0;
+        return;
+    }
+
+    --input_length;
+    if (cursor_column > 0) {
+        --cursor_column;
+    } else if (cursor_row > 0) {
+        --cursor_row;
+        cursor_column = columns - 1u;
+    } else {
+        /* Recover safely if an external cursor operation desynchronised us. */
+        input_length = 0;
+        return;
+    }
+
+    draw_character(cursor_column, cursor_row, AUTARSYS_CHAR_SPACE);
 }

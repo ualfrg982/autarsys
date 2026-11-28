@@ -33,11 +33,19 @@ Los índices son códigos Autarsys, no ASCII ni posiciones Unicode. Los nombres 
 
 `terminal_write(const char *)` y `terminal_write_line(const char *)` reciben cadenas UTF-8 terminadas en NUL. `kernel/console/charset.c` decodifica secuencias UTF-8 válidas y convierte los puntos de código soportados mediante `autarsys_code_from_unicode()`. Se admiten ASCII representado por la tabla, letras españolas (incluidas Ñ/Ç y vocales acentuadas), ¡ ¿ × ° € ¢ ¬ ♥ y ☻. El resto se convierte a `?`. No se normaliza el caso. Los glifos 120–123 se envían por código interno; no se asignaron equivalencias Unicode.
 
+`autarsys_try_code_from_unicode()` comparte esa misma tabla y permite detectar si un punto de código tiene mapeo explícito, sin convertirlo a `?`. `terminal_input_character(uint32_t)` lo usa para rechazar caracteres no soportados sin mover el cursor; las cadenas UTF-8 conservan su comportamiento de sustitución actual.
+
 Una secuencia UTF-8 inválida produce `?` y consume un byte, de modo que siempre hay progreso. El decodificador comprueba cada byte de continuación antes de leer el siguiente y rechaza formas sobrelargas, sustitutos y valores fuera de Unicode. ASCII `|` se convierte al código `VERTICAL_LINE` (121). Como NUL termina las cadenas C, no se puede enviar dentro de `terminal_write`; para código 0 u otros códigos arbitrarios se usa `terminal_write_codes(codes, length)`.
 
 ## Códigos de control y API de terminal
 
 `terminal_put_char(uint8_t)` procesa los controles antes de buscar un glifo: NUL, DEL y ESC no hacen nada; SPACE dibuja celda vacía y avanza; LF avanza línea; BACKSPACE retrocede si es posible y borra; TAB inserta cuatro espacios; CR vuelve a columna cero. No se interpretan secuencias ANSI. `terminal_write_codes()` procesa cada byte como código Autarsys con longitud explícita; los códigos 128–255 usan el glifo de reemplazo.
+
+## Entrada interactiva
+
+`terminal_input_character()` recibe un punto Unicode ya traducido por el mapa de teclado, lo convierte directamente a un código Autarsys y dibuja la celda con primer plano actual/fondo negro. El búfer fijo almacena puntos Unicode, con capacidad configurable `AUTARSYS_TERMINAL_INPUT_CAPACITY` (256 por defecto). Los caracteres sin mapeo o los recibidos al alcanzar la capacidad se ignoran sin cambiar pantalla ni cursor.
+
+`terminal_input_backspace()` solo actúa si hay caracteres en la entrada actual. Retrocede una celda; si el cursor está en columna cero tras ajuste visual, vuelve a la última columna de la fila anterior. Dibuja SPACE para borrar toda la celda y nunca cruza el límite lógico creado por Enter. `terminal_input_enter()` avanza a la siguiente línea visual y vacía el búfer sin borrar lo escrito ni dibujar otro prompt. El ajuste automático conserva el búfer; si la política existente limpia toda la pantalla al llegar al límite vertical, el búfer también se reinicia porque sus celdas desaparecieron. No hay scroll, edición en medio de la línea, historial ni ejecución de comandos.
 
 La separación es: fuente (`font5x7.c`) almacena patrones; charset (`charset.c`) convierte Unicode/UTF-8; terminal controla cursor, colores y controles; framebuffer (`framebuffer.c`) pinta píxeles físicos usando el pitch de Limine. COM1 continúa usando cadenas ASCII propias y no pasa por esta conversión.
 

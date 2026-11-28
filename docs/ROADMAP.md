@@ -4,11 +4,11 @@ Los estados describen el código y las validaciones registradas. **IMPLEMENTADO*
 
 ## 0.1 — Arranque y consola (**IMPLEMENTADO Y VALIDADO EN QEMU**)
 
-Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8, paleta lógica fija de ocho colores y renderizado 2×. La paleta y escala se validan en el registro de desarrollo. No hay entrada de usuario; el prompt sigue siendo decorativo.
+Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8, paleta lógica fija de ocho colores y renderizado 2×. La paleta y escala se validan en el registro de desarrollo. El prompt aún no acepta texto; el teclado produce eventos en el bucle del kernel y su integración con terminal queda en 0.2.
 
 ## 0.2 — CPU, teclado y shell (**IMPLEMENTADO PARCIALMENTE**)
 
-**IMPLEMENTADO:** IDT con entradas seguras para todos los vectores, PIC 8259 remapeado, E/S de puertos, IRQ1 PS/2 con bytes Set 1 y cola circular SPSC de 128 bytes; los scancodes se informan en COM1 fuera de la interrupción. Recepción de pulsación/liberación probada con teclado virtual QEMU y monitor. **PENDIENTE:** GDT propia, gestión de excepciones, temporizador, decodificador de scancodes, mapas ES/US, edición de línea y shell (`help`, `clear`, `echo`, `version`).
+**IMPLEMENTADO:** IDT con entradas seguras para todos los vectores, PIC 8259 remapeado, IRQ1 PS/2 y cola SPSC de 128 bytes; decodificador Set 1 con Make/Break, E0, Pause y Print Screen; estado Shift/Caps/Ctrl/Alt; mapas ES y US; eventos Unicode y su integración con la terminal. La terminal dibuja caracteres, Enter y Backspace mediante una línea editable fija de 256 puntos de código y conserva prompt/contenido previo al borrar. **PENDIENTE:** GDT propia, gestión de excepciones, temporizador, scroll, historial y shell (`help`, `clear`, `echo`, `version`).
 
 ## 0.3 — Memoria (**PLANIFICADO**)
 

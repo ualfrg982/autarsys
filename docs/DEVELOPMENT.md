@@ -14,6 +14,10 @@ El código de puertos común está en `include/autarsys/io.h` y `kernel/arch/x86
 
 El kernel hereda de Limine la GDT y usa el CS actual como selector de las puertas; todavía no instala GDT propia. Los vectores no manejados terminan en una parada segura. En el bucle con `hlt`, conserva el patrón `cli`, comprobar/consumir, luego `sti; hlt` para cerrar la carrera entre comprobar la cola y dormir.
 
+## Teclado y mapas
+
+La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`, que el bucle principal despacha a `terminal_input_character/enter/backspace`. No mezcles llamadas concurrentes a `keyboard_try_pop_scancode()` con esa API. Set 1 se convierte primero a `autarsys_keycode_t` en `scancode_set1.c`; `keyboard.c` mantiene modificadores; `keymap.c` genera puntos Unicode o acciones. El mapa se selecciona en `include/autarsys/config.h` (`AUTARSYS_KEYBOARD_LAYOUT_DEFAULT`, ES por defecto). La terminal usa la conversión compartida del charset y conserva su línea editable en puntos Unicode; no conviertas los caracteres a glifos dentro del driver ni dibujes desde una IRQ.
+
 ## Registro de validación documental
 
 La auditoría que estableció esta documentación leyó el Makefile, el linker, la configuración Limine, fuentes, cabeceras y documentación. No ejecutó compilaciones, tests ni QEMU. El estado de implementación se basa en la presencia del código fuente, no en validación de runtime.

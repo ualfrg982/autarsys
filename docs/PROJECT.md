@@ -17,10 +17,10 @@ Autarsys es un sistema operativo educativo creado desde cero. No es una distribu
 
 **PLANIFICADO:** terminal, teclado y pantalla; directorios y `home`; crear, editar, eliminar, buscar y recorrer archivos (`tree`); apagado y reinicio; logo de arranque; beep; brillo y volumen; reproducción musical; configuración del nombre de usuario y contraseña; restauración de datos; colores e información del equipo.
 
-**IMPLEMENTADO:** únicamente una terminal gráfica estática de arranque y salida de diagnóstico por serie. La lista anterior no debe interpretarse como funcionalidad disponible.
+**IMPLEMENTADO PARCIALMENTE:** terminal gráfica interactiva básica conectada al teclado PS/2 mediante mapas ES/US. Admite caracteres, espacio, Enter y Backspace con búfer editable de una línea lógica. No hay shell, ejecución de comandos, historial ni scroll. La lista de objetivos no debe interpretarse como funcionalidad plenamente disponible.
 
 ## Estado actual
 
-El código fuente implementa la entrada del kernel, comprobación de revisión base de Limine, framebuffer RGB32, fuente Autarsys Mono 5×7 con códigos internos de 7 bits, conversión UTF-8, paleta lógica fija de 8 colores con fondo negro y primer plano seleccionable, renderizado lógico escalado 2×, primitivas básicas de terminal, COM1 e infraestructura de IRQ1 para teclado PS/2. Los bytes Set 1 se almacenan en una cola y se informan por COM1; no se convierten a teclas o caracteres ni se escriben en la terminal. AFS, VFS, shell, gestión de memoria y almacenamiento siguen sin existir.
+El código fuente implementa la entrada del kernel, comprobación de revisión base de Limine, framebuffer RGB32, fuente Autarsys Mono 5×7 con códigos internos de 7 bits, conversión UTF-8, paleta lógica fija de 8 colores con fondo negro y primer plano seleccionable, renderizado lógico escalado 2×, terminal con entrada interactiva y edición básica, COM1 e infraestructura IRQ1 para teclado PS/2. Los eventos Unicode usan mapa ES (predeterminado) o US y se dibujan en la terminal. AFS, VFS, shell, gestión de memoria y almacenamiento siguen sin existir.
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) y [ROADMAP.md](ROADMAP.md) para detalles y estados.

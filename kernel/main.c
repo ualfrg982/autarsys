@@ -19,25 +19,33 @@ static __attribute__((noreturn)) void boot_error(const char *message) {
     halt_forever();
 }
 
-static void serial_write_scancode(uint8_t scancode) {
-    static const char hex[] = "0123456789ABCDEF";
-    serial_write("Keyboard scancode: 0x");
-    serial_write_char(hex[(scancode >> 4) & 0x0Fu]);
-    serial_write_char(hex[scancode & 0x0Fu]);
-    serial_write("\n");
+static void handle_key_event(const autarsys_key_event_t *event) {
+    switch (event->type) {
+        case AUTARSYS_KEY_EVENT_CHARACTER:
+            (void)terminal_input_character(event->codepoint);
+            break;
+        case AUTARSYS_KEY_EVENT_ENTER:
+            terminal_input_enter();
+            break;
+        case AUTARSYS_KEY_EVENT_BACKSPACE:
+            terminal_input_backspace();
+            break;
+        default:
+            break;
+    }
 }
 
 static __attribute__((noreturn)) void keyboard_loop(void) {
     for (;;) {
-        uint8_t scancode;
-        /* STI delays recognition until after the following HLT instruction. */
+        autarsys_key_event_t event;
         __asm__ volatile ("cli" : : : "memory");
-        if (keyboard_try_pop_scancode(&scancode)) {
+        while (keyboard_try_get_event(&event)) {
             __asm__ volatile ("sti" : : : "memory");
-            serial_write_scancode(scancode);
-        } else {
-            __asm__ volatile ("sti; hlt" : : : "memory");
+            handle_key_event(&event);
+            __asm__ volatile ("cli" : : : "memory");
         }
+        /* STI delays IRQ recognition through HLT, closing the check/sleep race. */
+        __asm__ volatile ("sti; hlt" : : : "memory");
     }
 }
 
@@ -66,29 +74,27 @@ void kmain(void) {
     }
 
     terminal_clear();
-    terminal_set_foreground(AUTARSYS_COLOR_CYAN);
-    terminal_write_line("+--------------------------------------+");
-    terminal_write_line("|             AUTARSYS 0.1             |");
-    terminal_write_line("|       A SMALL OPERATING SYSTEM       |");
-    terminal_write_line("+--------------------------------------+");
+    terminal_set_foreground(AUTARSYS_COLOR_BLUE);
+    terminal_write_line(" +----------------------------------+");
+    terminal_write_line(" |    Autarsys 0.1                  |");
+    terminal_write_line(" |                  by ualfrg982    |");
+    terminal_write_line(" +----------------------------------+");
     terminal_write_line("");
 
     terminal_set_foreground(AUTARSYS_COLOR_GREEN);
-    terminal_write_line("KERNEL INITIALIZED");
-    terminal_set_foreground(AUTARSYS_COLOR_WHITE);
-    terminal_write_line("Architecture : x86-64");
-    terminal_write_line("Bootloader   : Limine");
-    terminal_write_line("Filesystem   : AutarsysFS (planned)");
-    terminal_write_line("Kernel mode  : single / monolithic");
+    terminal_write_line(" KERNEL INITIALIZED");
+    terminal_write_line(" Architecture : x86-64");
+    terminal_write_line(" Bootloader   : Limine");
+    terminal_write_line(" Filesystem   : AutarsysFS (planned)");
+    terminal_write_line(" Kernel mode  : single / monolithic");
     terminal_write_line("");
 
     terminal_set_foreground(AUTARSYS_COLOR_YELLOW);
-    terminal_write_line("Milestone 0.1 reached.");
-    terminal_set_foreground(AUTARSYS_COLOR_WHITE);
-    terminal_write_line("Next: keyboard input, shell and memory manager.");
+    terminal_write_line(" Milestone 0.1 reached.");
+    terminal_write_line(" Next: shell and memory manager.");
     terminal_write_line("");
-    terminal_set_foreground(AUTARSYS_COLOR_CYAN);
-    terminal_write("autarsys> ");
+    terminal_set_foreground(AUTARSYS_COLOR_WHITE);
+    terminal_write(" <Autarsys> ");
 
     serial_write("AUTARSYS: framebuffer and terminal initialised.\n");
     idt_init();
@@ -102,6 +108,6 @@ void kmain(void) {
     }
     pic_unmask_irq(1u);
     serial_write("AUTARSYS: IDT/PIC ready; PS/2 Set 1 scancode input enabled.\n");
-    serial_write("AUTARSYS: type in the QEMU window to report keyboard bytes.\n");
+    serial_write("AUTARSYS: keyboard input is connected to the terminal.\n");
     keyboard_loop();
 }

@@ -1,0 +1,36 @@
+#ifndef AUTARSYS_KEYCODES_H
+#define AUTARSYS_KEYCODES_H
+
+#include <stdint.h>
+
+/* Physical Set 1 key positions, independent of the selected character map. */
+typedef enum autarsys_keycode {
+    KEY_NONE = 0,
+    /* Alphabetic entries remain contiguous for the QWERTY letter map. */
+    KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I,
+    KEY_J, KEY_K, KEY_L, KEY_M, KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R,
+    KEY_S, KEY_T, KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z,
+    KEY_DIGIT_1, KEY_DIGIT_2, KEY_DIGIT_3, KEY_DIGIT_4, KEY_DIGIT_5,
+    KEY_DIGIT_6, KEY_DIGIT_7, KEY_DIGIT_8, KEY_DIGIT_9, KEY_DIGIT_0,
+    KEY_SPACE, KEY_ENTER, KEY_BACKSPACE,
+    KEY_LEFT_SHIFT, KEY_RIGHT_SHIFT, KEY_CAPS_LOCK,
+    KEY_LEFT_CTRL, KEY_RIGHT_CTRL, KEY_LEFT_ALT, KEY_RIGHT_ALT,
+    KEY_MINUS_POSITION, KEY_EQUAL_POSITION,
+    KEY_LEFT_BRACKET_POSITION, KEY_RIGHT_BRACKET_POSITION,
+    KEY_BACKSLASH_POSITION, KEY_SEMICOLON_POSITION,
+    KEY_APOSTROPHE_POSITION, KEY_GRAVE_POSITION,
+    KEY_COMMA_POSITION, KEY_PERIOD_POSITION, KEY_SLASH_POSITION,
+    KEY_TAB, KEY_ESCAPE,
+    KEY_KEYPAD_ENTER, KEY_KEYPAD_SLASH,
+    KEY_HOME, KEY_UP, KEY_PAGE_UP, KEY_LEFT, KEY_RIGHT,
+    KEY_END, KEY_DOWN, KEY_PAGE_DOWN, KEY_INSERT, KEY_DELETE,
+    KEY_LEFT_GUI, KEY_RIGHT_GUI, KEY_MENU, KEY_PRINT_SCREEN,
+    KEYCODE_COUNT
+} autarsys_keycode_t;
+
+typedef struct autarsys_key_transition {
+    autarsys_keycode_t key;
+    uint8_t pressed;
+} autarsys_key_transition_t;
+
+#endif

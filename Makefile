@@ -37,6 +37,8 @@ SOURCES := \
     kernel/arch/x86_64/interrupts.S \
     kernel/drivers/ps2.c \
     kernel/input/keyboard.c \
+    kernel/input/scancode_set1.c \
+    kernel/input/keymap.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \
