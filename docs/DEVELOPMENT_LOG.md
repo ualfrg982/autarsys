@@ -25,6 +25,23 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **QEMU:** `make run-uefi` aún falla con `gtk initialization failed`. La misma ISO arrancó usando QEMU/OVMF con `-display none`; COM1 confirmó entrada al kernel y terminal inicializada. Una captura de framebuffer confirmó el arranque normal. Otro kernel e ISO diagnósticos, generados solo bajo `build/`, mostraron los códigos imprimibles 8–127 en cuadrícula; serial confirmó el rango presentado. Ambos procesos QEMU se cerraron desde su monitor.
 - **Limitaciones:** el entorno GTK de `make run-uefi` no quedó validado. No se implementó teclado, shell, scroll ni ANSI. Los códigos gráficos 120–123 se envían por API interna, sin equivalentes Unicode.
 
+## Cambio de escala a 3×
+
+- Se cambió `AUTARSYS_PIXEL_SCALE` de 4 a 3 en `include/autarsys/graphics.h` y se actualizaron arquitectura, decisiones, proyecto, roadmap y la guía de charset/renderizado.
+- La celda lógica 6×8 ocupa ahora 18×24 píxeles físicos; el glifo 5×7 ocupa 15×21. El cálculo de filas/columnas y el recorte siguen siendo dinámicos.
+- `make kernel` inicialmente no recompiló porque el Makefile no registra dependencias de cabeceras. `make -B kernel` reconstruyó todas las unidades y enlazó `build/autarsys.elf` correctamente.
+- Las capturas y pruebas de la entrada anterior validaron 4×; no representan visualmente este ajuste posterior. ISO y QEMU no se volvieron a ejecutar para el cambio 3×.
+
+## Paleta fija de 8 colores y escala 2×
+
+- Se añadió una tabla única de conversión de índices `uint8_t` a RGB32 en `kernel/console/graphics.c`; índices inválidos devuelven negro y el setter de terminal los ignora.
+- La terminal conserva solo el índice de primer plano, usa negro fijo para fondo, limpieza y borrado al final vertical, y deja intactos los píxeles ya dibujados cuando cambia el primer plano. Se retiró `terminal_set_colors()` y `terminal_clear()` ya no acepta un fondo arbitrario.
+- El framebuffer continúa RGB32 físico y adapta los valores con las máscaras/desplazamientos de Limine. La escala se cambió a 2×; glifo 10×14, celda 12×16, que a 1024×768 permite 85×48 celdas.
+- **Build:** `make -B kernel` recompiló y enlazó el ELF con código 0 y sin advertencias. `make iso` terminó correctamente.
+- **Harness temporal:** verificó los ocho índices RGB, fallback seguro de 8/255, colores de primer plano futuros sin repintar caracteres previos, negro de fondo/limpieza, celdas 12×16, posición tras 85 columnas, dimensiones 85×48 y padding del pitch. Compilado con `-Wall -Wextra -Werror -fsanitize=address,undefined`; pasó con LeakSanitizer desactivado por el problema de entorno ya descrito.
+- **QEMU:** `make run-uefi` falló al inicializar GTK. La misma ISO arrancó con QEMU/OVMF y `-display none`; COM1 confirmó kernel y terminal inicializados. Captura framebuffer 1024×768 comprobó fondo negro, escala 2× y líneas visibles en cian, verde, blanco y amarillo. Se cerró QEMU desde su monitor.
+- `kernel/console/framebuffer.c` y `include/autarsys/framebuffer.h` no se modificaron: el contrato RGB32, pitch, coordenadas físicas y máscaras Limine se conserva.
+
 ## Validación de build y arranque UEFI
 
 - **Estado Git antes de validar:** `main` sincronizada con `origin/main`, árbol limpio. No se hicieron commits, pushes ni cambios de código/configuración.
@@ -35,3 +52,11 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **Arranque alternativo de diagnóstico:** se ejecutó la misma VM QEMU/OVMF con `-display none` y monitor. COM1 registró `kernel entry reached`, `framebuffer and terminal initialised` y `milestone 0.1 reached. CPU halted safely.` Una captura del framebuffer de 1024×768 mostró la pantalla `AUTARSYS 0.1` y el prompt `autarsys>`.
 - **Resultado:** compilación, generación de ISO y arranque UEFI hasta la terminal inicial validados. La interfaz gráfica de `make run-uefi` sigue sin validarse en esta sesión debido a GTK; no se validaron teclado, shell, filesystem ni otras funciones no implementadas.
 - QEMU se cerró mediante el monitor. No se modificaron fuentes, Makefile ni configuración; los artefactos de build están bajo `build/`.
+
+## IRQ1 y recepción de scancodes PS/2
+
+- **Auditoría previa:** el árbol ya contenía cambios locales de paleta/escala y documentación; se conservaron. No había E/S de puertos común, IDT, PIC, ensamblador de interrupciones ni teclado funcional. `serial.c` tenía su propia pareja `inb/outb`, que se migró a la abstracción común.
+- **Implementación:** se añadieron `io_in8/io_out8/io_wait`, IDT de 256 puertas con fallback seguro, stub IRQ1 en ensamblador, remapeo PIC `0x20/0x28` con todas las IRQ enmascaradas, inicialización acotada del i8042 y cola SPSC de 128 bytes con descartes contabilizados. Se configura traducción Set 1 y solo IRQ1 se habilita tras completar inicialización. El bucle usa `cli` + comprobación + `sti; hlt` para evitar dormir con bytes pendientes.
+- **Build:** `make -B kernel` terminó con código 0, enlazó las fuentes C y `.S` y no emitió advertencias. `make iso` terminó con código 0 y `limine bios-install` completó la ISO.
+- **Arranque y teclado QEMU:** se arrancó la ISO en QEMU q35 tanto por BIOS como por UEFI/OVMF, con `-display none` y el monitor QEMU estándar. COM1 confirmó la entrada al kernel, framebuffer/terminal y la inicialización IDT/PIC/PS/2. Mediante `sendkey a` se observaron `0x1E` y `0x9E`; dos pulsaciones produjeron ambos pares make/break, sin pérdida en esa prueba corta.
+- **Alcance de validación:** el arranque UEFI con OVMF y la recepción IRQ1 del teclado virtual quedaron validados automatizadamente. No se probó entrada física en una ventana gráfica, saturación de la cola ni hardware PS/2 físico. No se afirma decodificación de teclas, caracteres, layout ES/US ni escritura gráfica.

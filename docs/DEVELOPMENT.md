@@ -8,6 +8,12 @@
 6. Usa imágenes QEMU para futuras pruebas de escritura. No pruebes sobre discos físicos.
 7. Preserva los cambios del usuario. No hagas commits ni pushes sin autorización explícita.
 
+## Entrada e interrupciones x86-64
+
+El código de puertos común está en `include/autarsys/io.h` y `kernel/arch/x86_64/io.c`; no dupliques `inb/outb` en drivers. La IDT y el PIC viven en `kernel/arch/x86_64/`, la entrada de IRQ está en `interrupts.S`, el controlador i8042 en `kernel/drivers/ps2.c` y la cola de bytes en `kernel/input/keyboard.c`. La IRQ1 debe seguir breve: leer el byte, publicarlo o contabilizar desbordamiento y enviar un único EOI; no imprimir ni dibujar desde ella. Lee también `ARCHITECTURE.md` y `ROADMAP.md` antes de extender este subsistema.
+
+El kernel hereda de Limine la GDT y usa el CS actual como selector de las puertas; todavía no instala GDT propia. Los vectores no manejados terminan en una parada segura. En el bucle con `hlt`, conserva el patrón `cli`, comprobar/consumir, luego `sti; hlt` para cerrar la carrera entre comprobar la cola y dormir.
+
 ## Registro de validación documental
 
 La auditoría que estableció esta documentación leyó el Makefile, el linker, la configuración Limine, fuentes, cabeceras y documentación. No ejecutó compilaciones, tests ni QEMU. El estado de implementación se basa en la presencia del código fuente, no en validación de runtime.

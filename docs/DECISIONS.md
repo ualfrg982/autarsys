@@ -8,7 +8,8 @@
 - **DECIDIDO:** AFS será propio (nombre provisional). El cifrado será una capa separada; formato propio no significa cifrado.
 - **DECIDIDO:** no depender del kernel Linux. Reutilizar bibliotecas especializadas si su licencia e integración freestanding son adecuadas.
 - **DECIDIDO:** un Live inicial puede leer una imagen en RAM. Persistencia USB requiere drivers USB host, almacenamiento masivo y acceso a bloques.
-- **DECIDIDO:** la interfaz gráfica usa Autarsys Mono 5×7 y códigos internos de 7 bits; texto C convencional pasa por conversión UTF-8 y códigos directos quedan disponibles para futuros drivers de entrada. Cada píxel lógico se escala 4× al framebuffer físico.
+- **DECIDIDO:** la interfaz gráfica usa Autarsys Mono 5×7 y códigos internos de 7 bits; texto C convencional pasa por conversión UTF-8 y códigos directos quedan disponibles para futuros drivers de entrada. La terminal usa una paleta fija de 8 índices RGB, fondo negro y primer plano seleccionable. Cada píxel lógico se escala 2× al framebuffer físico.
+- **DECIDIDO:** la primera recepción de teclado usa IRQ1 mediante PIC 8259 remapeado y el controlador PS/2/i8042 virtual; el controlador traduce a Set 1 y el kernel almacena bytes sin decodificarlos. La arquitectura de interrupciones queda lista para ampliarse; GDT propia, APIC y otras interfaces de teclado siguen fuera de alcance.
 
 ## Propuestas existentes
 

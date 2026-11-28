@@ -41,6 +41,25 @@ Una secuencia UTF-8 inválida produce `?` y consume un byte, de modo que siempre
 
 La separación es: fuente (`font5x7.c`) almacena patrones; charset (`charset.c`) convierte Unicode/UTF-8; terminal controla cursor, colores y controles; framebuffer (`framebuffer.c`) pinta píxeles físicos usando el pitch de Limine. COM1 continúa usando cadenas ASCII propias y no pasa por esta conversión.
 
-## Escalado 4×
+## Paleta lógica y framebuffer RGB32
 
-`AUTARSYS_PIXEL_SCALE` se define una sola vez en `include/autarsys/graphics.h`. Las coordenadas lógicas de glifo/celda se convierten a bloques físicos de 4×4. El glifo mide 20×28 píxeles físicos; la celda lógica mide 6×8 con separación, por tanto su celda física es 24×32. `terminal_init()` calcula columnas/filas desde el ancho/alto real del framebuffer. `framebuffer_put_pixel()` mantiene su contrato de coordenadas físicas; `framebuffer_fill_rect()` también recibe coordenadas físicas y recorta rectángulos al borde, incluidos los restos de resoluciones que no sean múltiplos de 24×32.
+La terminal usa índices `uint8_t` de una paleta fija de ocho colores, definida en `include/autarsys/graphics.h` y convertida una sola vez por `graphics_color_to_rgb()` en `kernel/console/graphics.c`:
+
+| Índice | Símbolo | RGB |
+|---:|---|---|
+| 0 | `AUTARSYS_COLOR_BLACK` | `0x000000` |
+| 1 | `AUTARSYS_COLOR_WHITE` | `0xFFFFFF` |
+| 2 | `AUTARSYS_COLOR_RED` | `0xFF0000` |
+| 3 | `AUTARSYS_COLOR_GREEN` | `0x00FF00` |
+| 4 | `AUTARSYS_COLOR_BLUE` | `0x0000FF` |
+| 5 | `AUTARSYS_COLOR_YELLOW` | `0xFFFF00` |
+| 6 | `AUTARSYS_COLOR_MAGENTA` | `0xFF00FF` |
+| 7 | `AUTARSYS_COLOR_CYAN` | `0x00FFFF` |
+
+`terminal_set_foreground()` selecciona el color de los siguientes caracteres; índices fuera de rango se ignoran y la conversión gráfica defensivamente devuelve negro. El fondo siempre es negro puro: los bits inactivos y separaciones de celda, `terminal_clear()` y el borrado al llegar al final vertical usan `AUTARSYS_COLOR_BLACK`. Cambiar primer plano no repinta lo dibujado ni guarda atributos por celda.
+
+La paleta lógica no cambia el formato físico: el framebuffer recibe `uint32_t` RGB, 32 bits/cuatro bytes por píxel, coordenadas físicas, pitch y máscaras/desplazamientos de Limine. `graphics_color_to_rgb()` se llama antes de las funciones de dibujo; `pack_rgb()` sigue adaptando RGB a las máscaras reales.
+
+## Escalado 2×
+
+`AUTARSYS_PIXEL_SCALE` se define una sola vez en `include/autarsys/graphics.h`. Las coordenadas lógicas de glifo/celda se convierten a bloques físicos de 2×2. El glifo mide 10×14 píxeles físicos; la celda lógica mide 6×8 con separación, por tanto su celda física es 12×16. A 1024×768 caben 85 columnas y 48 filas. `terminal_init()` calcula filas/columnas desde el ancho/alto real del framebuffer. `framebuffer_put_pixel()` mantiene su contrato de coordenadas físicas; `framebuffer_fill_rect()` también recibe coordenadas físicas y recorta rectángulos al borde, incluidos los restos de resoluciones que no sean múltiplos de 12×16.

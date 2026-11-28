@@ -30,13 +30,21 @@ LDFLAGS      := -nostdlib -static -no-pie -Wl,-T,linker.ld \
 SOURCES := \
     kernel/main.c \
     kernel/boot/limine_requests.c \
+    kernel/arch/x86_64/io.c \
+    kernel/arch/x86_64/idt.c \
+    kernel/arch/x86_64/pic.c \
     kernel/arch/x86_64/serial.c \
+    kernel/arch/x86_64/interrupts.S \
+    kernel/drivers/ps2.c \
+    kernel/input/keyboard.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \
+    kernel/console/graphics.c \
     kernel/console/terminal.c \
     kernel/lib/string.c
-OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(SOURCES))
+OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(filter %.c,$(SOURCES))) \
+           $(patsubst %.S,$(BUILD_DIR)/%.o,$(filter %.S,$(SOURCES)))
 
 LIMINE_VERSION := 12.9.6
 LIMINE_ARCHIVE := $(BUILD_DIR)/limine-binary.tar.gz
@@ -57,6 +65,10 @@ kernel: $(KERNEL_ELF)
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(filter-out -std=gnu11,$(CFLAGS)) -c $< -o $@
 
 $(KERNEL_ELF): $(OBJECTS) linker.ld
 	@mkdir -p $(BUILD_DIR)

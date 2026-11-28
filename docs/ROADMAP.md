@@ -4,11 +4,11 @@ Los estados describen el código y las validaciones registradas. **IMPLEMENTADO*
 
 ## 0.1 — Arranque y consola (**IMPLEMENTADO Y VALIDADO EN QEMU**)
 
-Limine base revision 3, kernel C freestanding, framebuffer, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8 y renderizado 4×. Build, ISO y arranque UEFI headless validados; la captura mostró la pantalla inicial y un binario diagnóstico temporal dibujó los glifos 8–127. `make run-uefi` estándar falla en este entorno al inicializar GTK. No hay entrada de usuario; el prompt sigue siendo decorativo. Ver [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md).
+Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8, paleta lógica fija de ocho colores y renderizado 2×. La paleta y escala se validan en el registro de desarrollo. No hay entrada de usuario; el prompt sigue siendo decorativo.
 
-## 0.2 — CPU, teclado y shell (**PLANIFICADO**)
+## 0.2 — CPU, teclado y shell (**IMPLEMENTADO PARCIALMENTE**)
 
-GDT/IDT, excepciones, interrupciones y temporizador; teclado, buffer editable y shell mínima (`help`, `clear`, `echo`, `version`). Ninguna de estas capacidades está implementada.
+**IMPLEMENTADO:** IDT con entradas seguras para todos los vectores, PIC 8259 remapeado, E/S de puertos, IRQ1 PS/2 con bytes Set 1 y cola circular SPSC de 128 bytes; los scancodes se informan en COM1 fuera de la interrupción. Recepción de pulsación/liberación probada con teclado virtual QEMU y monitor. **PENDIENTE:** GDT propia, gestión de excepciones, temporizador, decodificador de scancodes, mapas ES/US, edición de línea y shell (`help`, `clear`, `echo`, `version`).
 
 ## 0.3 — Memoria (**PLANIFICADO**)
 

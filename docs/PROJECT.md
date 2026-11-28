@@ -21,6 +21,6 @@ Autarsys es un sistema operativo educativo creado desde cero. No es una distribu
 
 ## Estado actual
 
-El código fuente implementa la entrada del kernel, comprobación de revisión base de Limine, solicitud de framebuffer RGB de 32 bpp, fuente Autarsys Mono 5×7 con códigos internos de 7 bits, conversión UTF-8 para salida gráfica, renderizado lógico escalado 4×, primitivas básicas de terminal y COM1. Muestra `autarsys>` y luego detiene la CPU; no recibe entrada. AFS, VFS, shell, teclado, gestión de memoria y controladores de almacenamiento no existen aún.
+El código fuente implementa la entrada del kernel, comprobación de revisión base de Limine, framebuffer RGB32, fuente Autarsys Mono 5×7 con códigos internos de 7 bits, conversión UTF-8, paleta lógica fija de 8 colores con fondo negro y primer plano seleccionable, renderizado lógico escalado 2×, primitivas básicas de terminal, COM1 e infraestructura de IRQ1 para teclado PS/2. Los bytes Set 1 se almacenan en una cola y se informan por COM1; no se convierten a teclas o caracteres ni se escriben en la terminal. AFS, VFS, shell, gestión de memoria y almacenamiento siguen sin existir.
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) y [ROADMAP.md](ROADMAP.md) para detalles y estados.

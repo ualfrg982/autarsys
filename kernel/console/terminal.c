@@ -13,21 +13,22 @@ static uint64_t cursor_column;
 static uint64_t cursor_row;
 static uint64_t columns;
 static uint64_t rows;
-static uint32_t foreground = COLOR_WHITE;
-static uint32_t background = COLOR_BLACK;
+static autarsys_color_t foreground = AUTARSYS_COLOR_WHITE;
 static int ready;
 
 static void draw_character(uint64_t column, uint64_t row, uint8_t code) {
     const uint8_t *glyph = font5x7_get(code);
     const uint64_t origin_x = column * CELL_WIDTH_PHYSICAL;
     const uint64_t origin_y = row * CELL_HEIGHT_PHYSICAL;
+    const uint32_t foreground_rgb = graphics_color_to_rgb(foreground);
+    const uint32_t background_rgb = graphics_color_to_rgb(AUTARSYS_COLOR_BLACK);
 
     for (uint64_t y = 0; y < CELL_LOGICAL_HEIGHT; ++y) {
         for (uint64_t x = 0; x < CELL_LOGICAL_WIDTH; ++x) {
-            uint32_t color = background;
+            uint32_t color = background_rgb;
             if (x < AUTARSYS_FONT_WIDTH && y < AUTARSYS_FONT_HEIGHT) {
                 const uint8_t mask = (uint8_t)(1u << (AUTARSYS_FONT_WIDTH - 1u - x));
-                if ((glyph[y] & mask) != 0) color = foreground;
+                if ((glyph[y] & mask) != 0) color = foreground_rgb;
             }
             framebuffer_fill_rect(
                 origin_x + x * AUTARSYS_PIXEL_SCALE,
@@ -46,20 +47,19 @@ int terminal_init(void) {
     cursor_column = 0;
     cursor_row = 0;
     ready = 1;
-    terminal_clear(background);
+    terminal_clear();
     return 1;
 }
 
-void terminal_clear(uint32_t new_background) {
-    background = new_background;
+void terminal_clear(void) {
     cursor_column = 0;
     cursor_row = 0;
-    framebuffer_clear(background);
+    framebuffer_clear(graphics_color_to_rgb(AUTARSYS_COLOR_BLACK));
 }
 
-void terminal_set_colors(uint32_t new_foreground, uint32_t new_background) {
-    foreground = new_foreground;
-    background = new_background;
+void terminal_set_foreground(autarsys_color_t color) {
+    if (color >= AUTARSYS_COLOR_COUNT) return;
+    foreground = color;
 }
 
 static void advance_line(void) {
@@ -67,7 +67,7 @@ static void advance_line(void) {
     ++cursor_row;
     /* Scrolling is deferred; clear the screen at the bottom. */
     if (cursor_row >= rows) {
-        framebuffer_clear(background);
+        framebuffer_clear(graphics_color_to_rgb(AUTARSYS_COLOR_BLACK));
         cursor_row = 0;
     }
 }
