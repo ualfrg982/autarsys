@@ -2,7 +2,7 @@
 
 ## Estado
 
-El parser, el registro estático y el despacho genérico están **IMPLEMENTADOS**. El registro del kernel se inicializa vacío. No hay comandos integrados: cualquier nombre no vacío produce `<> Not a command.`. Si el número de argumentos no coincide con los límites de una definición, o el manejador devuelve rechazo, se muestra `<> Invalid parameter.`. Los comandos `test`, `say`, `clear`, `color`, `info` y `help` siguen pendientes.
+El parser, el registro estático, el despacho genérico y los seis comandos integrados están **IMPLEMENTADOS**. El intérprete inicializa el registro y `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info` y `help`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
 
 ## Entrega de entrada
 
@@ -20,4 +20,21 @@ Cada token es `autarsys_text_span_t` (`data`, `length`) y referencia la línea o
 
 `autarsys_command_definition_t` reúne nombre, sintaxis, descripción, mínimo/máximo de argumentos y manejador. `command_registry_register()` copia la definición a una tabla fija de capacidad `AUTARSYS_COMMAND_REGISTRY_CAPACITY` (32 por defecto); las cadenas deben tener duración estática. Se rechazan metadatos incompletos, nombres inválidos, duplicados y desbordamiento de capacidad. El nombre debe comenzar con `a-z` y continuar con `a-z`, `0-9`, `_` o `-`.
 
-`command_registry_count()`, `command_registry_get()`, `command_registry_find()` y `command_registry_contains()` permiten consultar el registro, también para que un futuro `help` recorra las definiciones. No se reserva memoria dinámicamente. Los manejadores devuelven éxito o `AUTARSYS_COMMAND_INVALID_PARAMETER`; el intérprete centraliza los mensajes de error. Ningún manejador está registrado por ahora.
+`command_registry_count()`, `command_registry_get()`, `command_registry_find()` y `command_registry_contains()` permiten consultar el registro, también para que `help` recorra las definiciones. No se reserva memoria dinámicamente. Los manejadores devuelven éxito o `AUTARSYS_COMMAND_INVALID_PARAMETER`; el intérprete centraliza los mensajes de error.
+
+## Comandos integrados
+
+| Comando | Sintaxis | Comportamiento |
+|---|---|---|
+| `test` | `test` | Recorre los códigos internos en orden e imprime SPACE más los glifos 8–127, en filas de hasta ocho celdas. Excluye los demás controles. |
+| `say` | `say [text]` | Emite el tramo original de argumentos en una línea, preservando puntos Unicode y espacios internos. Acepta hasta `AUTARSYS_COMMAND_MAX_ARGUMENTS` tokens, limitado además por la línea de 256 puntos. |
+| `clear` | `clear` | Limpia el framebuffer y reinicia el cursor; conserva el primer plano. El bucle muestra después un único `<User> `. |
+| `color` | `color [color]` | Cambia el primer plano para lo que se dibuje a continuación. Nombres: `white`, `red`, `green`, `blue`, `yellow`, `magenta`, `cyan`. `black` queda reservado al fondo. |
+| `info` | `info` | Emite el mismo banner compartido con el marcador `<>`. |
+| `help` | `help` | Recorre el registro y presenta sintaxis/descripción, incluido él mismo. Los comandos nuevos aparecen al registrarse correctamente. |
+
+La tabla de `test` contiene 121 celdas: SPACE (sin píxeles) seguido de los 120 códigos 8–127; por ello son quince filas completas y una última fila de una celda. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
+
+Para añadir un comando, implementa su manejador bajo `kernel/command/builtin/`, declara el nombre/sintaxis/descripción y límites en `builtin.c`, y comprueba el resultado de registro. El manejador valida primero los parámetros semánticos y solo entonces produce salida con la API de terminal; devuelve `AUTARSYS_COMMAND_INVALID_PARAMETER` para que el intérprete emita el error común. No añadas entradas a una lista propia de `help`.
+
+`info` y el arranque comparten los datos de `kernel/console/system_banner.c`; solo cambia el origen del marcador. No se imprimen en `info` los mensajes internos de diagnóstico COM1.

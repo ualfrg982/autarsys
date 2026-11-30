@@ -20,7 +20,7 @@ La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`, que 
 
 ## Intérprete de comandos
 
-La terminal confirma líneas con `terminal_input_submit()` y las entrega como puntos Unicode más una longitud, sin abrir el prompt siguiente. El bucle llama a `command_interpreter_process()` y luego a `terminal_begin_input()`. El parser está en `kernel/command/parser.c`, el registro fijo en `registry.c` y el despacho/errores en `interpreter.c`; consulta `docs/COMMANDS.md` antes de extenderlos. El registro del kernel se inicia vacío. No añadas un comando directamente al intérprete: registra su definición en el registro desde la fase correspondiente, y conserva `help` como consumidor de `command_registry_count/get`.
+La terminal confirma líneas con `terminal_input_submit()` y las entrega como puntos Unicode más una longitud, sin abrir el prompt siguiente. El bucle llama a `command_interpreter_process()` y luego a `terminal_begin_input()`. El parser está en `kernel/command/parser.c`, el registro fijo en `registry.c`, despacho en `interpreter.c` y built-ins en `kernel/command/builtin/`; consulta `docs/COMMANDS.md` antes de extenderlos. Para añadir un comando, crea un manejador, añade metadatos y comprueba el resultado de `command_registry_register()` en `builtin.c`. Valida argumentos antes de mostrar salida, usa APIs de terminal y devuelve `AUTARSYS_COMMAND_INVALID_PARAMETER` para el error común. No mantengas otra lista para `help`: recorre `command_registry_count/get`.
 
 ## Registro de validación documental
 

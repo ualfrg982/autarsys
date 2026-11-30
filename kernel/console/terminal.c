@@ -206,6 +206,33 @@ static void write_marked(const char *marker, const char *text, int append_lf) {
     if (append_lf) put_code(AUTARSYS_CHAR_LF, 1);
 }
 
+static void begin_console_line(void) {
+    if (cursor_column != 0 || wrap_pending) advance_logical_line();
+    write_marker("<>");
+}
+
+void terminal_write_console_codepoints_line(const uint32_t *codepoints,
+                                            size_t length) {
+    if (!ready || (codepoints == 0 && length != 0)) return;
+    begin_console_line();
+    for (size_t i = 0; i < length; ++i) {
+        const uint8_t code = autarsys_code_from_unicode(codepoints[i]);
+        put_code(code, 1);
+        if (code == AUTARSYS_CHAR_LF && i + 1u < length) write_marker("<>");
+    }
+    put_code(AUTARSYS_CHAR_LF, 1);
+}
+
+void terminal_write_console_codes_line(const uint8_t *codes, size_t length) {
+    if (!ready || (codes == 0 && length != 0)) return;
+    begin_console_line();
+    for (size_t i = 0; i < length; ++i) {
+        put_code(codes[i], 1);
+        if (codes[i] == AUTARSYS_CHAR_LF && i + 1u < length) write_marker("<>");
+    }
+    put_code(AUTARSYS_CHAR_LF, 1);
+}
+
 void terminal_write_system(const char *text) {
     write_marked("<Autarsys>", text, 0);
 }

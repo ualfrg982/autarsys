@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <autarsys/boot.h>
+#include <autarsys/command_builtin.h>
 #include <autarsys/command_interpreter.h>
 #include <autarsys/framebuffer.h>
 #include <autarsys/interrupts.h>
@@ -7,6 +8,7 @@
 #include <autarsys/pic.h>
 #include <autarsys/ps2.h>
 #include <autarsys/serial.h>
+#include <autarsys/system_banner.h>
 #include <autarsys/terminal.h>
 
 static __attribute__((noreturn)) void halt_forever(void) {
@@ -84,13 +86,13 @@ void kmain(void) {
     if (!command_interpreter_init()) {
         boot_error("Command interpreter initialisation failed.");
     }
+    if (!builtin_commands_init()) {
+        boot_error("Built-in command registration failed.");
+    }
 
     terminal_clear();
     terminal_set_foreground(AUTARSYS_COLOR_BLUE);
-    terminal_write_system_line("+----------------------------------+");
-    terminal_write_system_line("|    Autarsys 0.1                  |");
-    terminal_write_system_line("|                  by ualfrg982    |");
-    terminal_write_system_line("+----------------------------------+");
+    system_banner_write_system();
     terminal_write_system_line("");
 
     terminal_set_foreground(AUTARSYS_COLOR_GREEN);

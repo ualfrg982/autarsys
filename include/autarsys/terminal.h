@@ -21,6 +21,9 @@ void terminal_write_system(const char *text);
 void terminal_write_system_line(const char *text);
 void terminal_write_console(const char *text);
 void terminal_write_console_line(const char *text);
+void terminal_write_console_codepoints_line(const uint32_t *codepoints,
+                                           size_t length);
+void terminal_write_console_codes_line(const uint8_t *codes, size_t length);
 void terminal_begin_input(void);
 bool terminal_input_character(uint32_t codepoint);
 /* Copy and commit the current line without displaying the next input marker. */

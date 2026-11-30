@@ -17,10 +17,10 @@ Autarsys es un sistema operativo educativo creado desde cero. No es una distribu
 
 **PLANIFICADO:** terminal, teclado y pantalla; directorios y `home`; crear, editar, eliminar, buscar y recorrer archivos (`tree`); apagado y reinicio; logo de arranque; beep; brillo y volumen; reproducción musical; configuración del nombre de usuario y contraseña; restauración de datos; colores e información del equipo.
 
-**IMPLEMENTADO PARCIALMENTE:** terminal gráfica interactiva conectada al teclado PS/2 mediante mapas ES/US, con línea editable de 256 puntos Unicode, marcadores y scroll. Enter entrega la línea a un parser y registro estático; el registro inicia vacío y los comandos desconocidos muestran el error genérico. No hay comandos integrados, shell completa, historial ni scrollback. La lista de objetivos no debe interpretarse como funcionalidad plenamente disponible.
+**IMPLEMENTADO PARCIALMENTE:** terminal gráfica interactiva conectada al teclado PS/2 mediante mapas ES/US, con línea editable de 256 puntos Unicode, marcadores, scroll y parser. Están implementados `test`, `say`, `clear`, `color`, `info` y `help` sobre un registro centralizado. No hay shell completa, historial ni scrollback. La lista de objetivos no debe interpretarse como funcionalidad plenamente disponible.
 
 ## Estado actual
 
-El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×7, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, y parser/registro genérico de comandos sin built-ins. AFS, VFS, comandos integrados, shell, gestión de memoria y almacenamiento siguen pendientes.
+El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×7, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, intérprete/registro y seis comandos básicos. AFS, VFS, shell completa, gestión de memoria y almacenamiento siguen pendientes.
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) y [ROADMAP.md](ROADMAP.md) para detalles y estados.

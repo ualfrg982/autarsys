@@ -42,10 +42,18 @@ SOURCES := \
     kernel/command/parser.c \
     kernel/command/registry.c \
     kernel/command/interpreter.c \
+    kernel/command/builtin/builtin.c \
+    kernel/command/builtin/test.c \
+    kernel/command/builtin/say.c \
+    kernel/command/builtin/clear.c \
+    kernel/command/builtin/color.c \
+    kernel/command/builtin/info.c \
+    kernel/command/builtin/help.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \
     kernel/console/graphics.c \
+    kernel/console/system_banner.c \
     kernel/console/terminal.c \
     kernel/lib/string.c
 OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(filter %.c,$(SOURCES))) \
