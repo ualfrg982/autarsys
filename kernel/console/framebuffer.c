@@ -71,5 +71,27 @@ void framebuffer_clear(uint32_t rgb) {
     }
 }
 
+void framebuffer_scroll_up(uint64_t pixel_rows, uint32_t rgb) {
+    if (!fb_ready || pixel_rows == 0) return;
+    if (pixel_rows >= fb.height) {
+        framebuffer_clear(rgb);
+        return;
+    }
+
+    /* Copy top-to-bottom: destination rows precede the overlapping source. */
+    for (uint64_t y = 0; y < fb.height - pixel_rows; ++y) {
+        volatile uint8_t *destination = fb.address + y * fb.pitch;
+        volatile uint8_t *source = fb.address + (y + pixel_rows) * fb.pitch;
+        for (uint64_t x = 0; x < fb.width; ++x) {
+            for (uint64_t byte = 0; byte < sizeof(uint32_t); ++byte) {
+                destination[x * sizeof(uint32_t) + byte] =
+                    source[x * sizeof(uint32_t) + byte];
+            }
+        }
+    }
+
+    framebuffer_fill_rect(0, fb.height - pixel_rows, fb.width, pixel_rows, rgb);
+}
+
 uint64_t framebuffer_width(void) { return fb_ready ? fb.width : 0; }
 uint64_t framebuffer_height(void) { return fb_ready ? fb.height : 0; }

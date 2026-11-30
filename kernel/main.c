@@ -75,26 +75,26 @@ void kmain(void) {
 
     terminal_clear();
     terminal_set_foreground(AUTARSYS_COLOR_BLUE);
-    terminal_write_line("+----------------------------------+");
-    terminal_write_line("|    Autarsys 0.1                  |");
-    terminal_write_line("|                  by ualfrg982    |");
-    terminal_write_line("+----------------------------------+");
-    terminal_write_line("");
+    terminal_write_system_line("+----------------------------------+");
+    terminal_write_system_line("|    Autarsys 0.1                  |");
+    terminal_write_system_line("|                  by ualfrg982    |");
+    terminal_write_system_line("+----------------------------------+");
+    terminal_write_system_line("");
 
     terminal_set_foreground(AUTARSYS_COLOR_GREEN);
-    terminal_write_line("KERNEL INITIALIZED");
-    terminal_write_line("Architecture : x86-64");
-    terminal_write_line("Bootloader   : Limine");
-    terminal_write_line("Filesystem   : AutarsysFS (planned)");
-    terminal_write_line("Kernel mode  : single / monolithic");
-    terminal_write_line("");
+    terminal_write_system_line("KERNEL INITIALIZED");
+    terminal_write_system_line("Architecture : x86-64");
+    terminal_write_system_line("Bootloader   : Limine");
+    terminal_write_system_line("Filesystem   : AutarsysFS (planned)");
+    terminal_write_system_line("Kernel mode  : single / monolithic");
+    terminal_write_system_line("");
 
     terminal_set_foreground(AUTARSYS_COLOR_YELLOW);
-    terminal_write_line("Milestone 0.1 reached.");
-    terminal_write_line("Next: shell and memory manager.");
-    terminal_write_line("");
+    terminal_write_system_line("Milestone 0.1 reached.");
+    terminal_write_system_line("Next: shell and memory manager.");
+    terminal_write_system_line("");
     terminal_set_foreground(AUTARSYS_COLOR_WHITE);
-    terminal_write("<Autarsys> ");
+    terminal_begin_input();
 
     serial_write("AUTARSYS: framebuffer and terminal initialised.\n");
     idt_init();
