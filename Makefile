@@ -39,6 +39,9 @@ SOURCES := \
     kernel/input/keyboard.c \
     kernel/input/scancode_set1.c \
     kernel/input/keymap.c \
+    kernel/command/parser.c \
+    kernel/command/registry.c \
+    kernel/command/interpreter.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \

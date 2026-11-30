@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <autarsys/boot.h>
+#include <autarsys/command_interpreter.h>
 #include <autarsys/framebuffer.h>
 #include <autarsys/interrupts.h>
 #include <autarsys/keyboard.h>
@@ -25,8 +26,16 @@ static void handle_key_event(const autarsys_key_event_t *event) {
             (void)terminal_input_character(event->codepoint);
             break;
         case AUTARSYS_KEY_EVENT_ENTER:
-            terminal_input_enter();
+        {
+            uint32_t line[AUTARSYS_TERMINAL_INPUT_CAPACITY];
+            size_t line_length;
+            if (terminal_input_submit(line, AUTARSYS_TERMINAL_INPUT_CAPACITY,
+                                      &line_length)) {
+                command_interpreter_process(line, line_length);
+                terminal_begin_input();
+            }
             break;
+        }
         case AUTARSYS_KEY_EVENT_BACKSPACE:
             terminal_input_backspace();
             break;
@@ -71,6 +80,9 @@ void kmain(void) {
     }
     if (!terminal_init()) {
         boot_error("Terminal initialisation failed.");
+    }
+    if (!command_interpreter_init()) {
+        boot_error("Command interpreter initialisation failed.");
     }
 
     terminal_clear();

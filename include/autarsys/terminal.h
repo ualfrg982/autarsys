@@ -23,6 +23,9 @@ void terminal_write_console(const char *text);
 void terminal_write_console_line(const char *text);
 void terminal_begin_input(void);
 bool terminal_input_character(uint32_t codepoint);
+/* Copy and commit the current line without displaying the next input marker. */
+bool terminal_input_submit(uint32_t *destination, size_t capacity, size_t *length);
+/* Commit the current line without copying it or starting another input line. */
 void terminal_input_enter(void);
 void terminal_input_backspace(void);
 

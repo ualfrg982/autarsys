@@ -8,7 +8,7 @@ Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, f
 
 ## 0.2 — CPU, teclado y shell (**IMPLEMENTADO PARCIALMENTE**)
 
-**IMPLEMENTADO:** IDT con entradas seguras para todos los vectores, PIC 8259 remapeado, IRQ1 PS/2 y cola SPSC de 128 bytes; decodificador Set 1 con Make/Break, E0, Pause y Print Screen; estado Shift/Caps/Ctrl/Alt; mapas ES y US; eventos Unicode y su integración con la terminal. La terminal ofrece edición fija de 256 puntos, marcadores `<Autarsys>`, `<User>` y `<>`, wrap diferido y scroll automático de una fila física. **PENDIENTE:** GDT propia, gestión de excepciones, temporizador, historial, scrollback y shell (`help`, `clear`, `echo`, `version`).
+**IMPLEMENTADO:** IDT, PIC, IRQ1/PS2, decodificador Set 1, mapas ES/US, eventos Unicode y terminal con edición fija de 256 puntos, marcadores, wrap y scroll. Subfase B: submit Unicode, parser por espacios/tabs, registro estático, validación de cantidad de argumentos y errores genéricos; el registro permanece vacío en el kernel. **PENDIENTE:** comandos integrados, GDT propia, gestión de excepciones, temporizador, historial, scrollback y shell (`help`, `clear`, `echo`, `version`).
 
 ## 0.3 — Memoria (**PLANIFICADO**)
 

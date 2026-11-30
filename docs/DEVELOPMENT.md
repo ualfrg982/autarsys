@@ -16,7 +16,11 @@ El kernel hereda de Limine la GDT y usa el CS actual como selector de las puerta
 
 ## Teclado y mapas
 
-La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`, que el bucle principal despacha a `terminal_input_character/enter/backspace`. No mezcles llamadas concurrentes a `keyboard_try_pop_scancode()` con esa API. Set 1 se convierte primero a `autarsys_keycode_t` en `scancode_set1.c`; `keyboard.c` mantiene modificadores; `keymap.c` genera puntos Unicode o acciones. El mapa se selecciona en `include/autarsys/config.h` (`AUTARSYS_KEYBOARD_LAYOUT_DEFAULT`, ES por defecto). La terminal usa la conversión compartida del charset y conserva su línea editable en puntos Unicode; no conviertas los caracteres a glifos dentro del driver ni dibujes desde una IRQ.
+La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`, que el bucle principal despacha a `terminal_input_character()`, `terminal_input_backspace()` o `terminal_input_submit()`. No mezcles llamadas concurrentes a `keyboard_try_pop_scancode()` con esa API. Set 1 se convierte primero a `autarsys_keycode_t` en `scancode_set1.c`; `keyboard.c` mantiene modificadores; `keymap.c` genera puntos Unicode o acciones. El mapa se selecciona en `include/autarsys/config.h` (`AUTARSYS_KEYBOARD_LAYOUT_DEFAULT`, ES por defecto). La terminal usa la conversión compartida del charset y conserva su línea editable en puntos Unicode; no conviertas los caracteres a glifos dentro del driver ni dibujes desde una IRQ.
+
+## Intérprete de comandos
+
+La terminal confirma líneas con `terminal_input_submit()` y las entrega como puntos Unicode más una longitud, sin abrir el prompt siguiente. El bucle llama a `command_interpreter_process()` y luego a `terminal_begin_input()`. El parser está en `kernel/command/parser.c`, el registro fijo en `registry.c` y el despacho/errores en `interpreter.c`; consulta `docs/COMMANDS.md` antes de extenderlos. El registro del kernel se inicia vacío. No añadas un comando directamente al intérprete: registra su definición en el registro desde la fase correspondiente, y conserva `help` como consumidor de `command_registry_count/get`.
 
 ## Registro de validación documental
 

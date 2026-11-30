@@ -246,11 +246,24 @@ bool terminal_input_character(uint32_t codepoint) {
     return true;
 }
 
-void terminal_input_enter(void) {
+static void finish_input_line(void) {
     if (!ready) return;
     input_length = 0;
     advance_logical_line();
-    terminal_begin_input();
+}
+
+bool terminal_input_submit(uint32_t *destination, size_t capacity, size_t *length) {
+    if (!ready || length == 0 || (input_length != 0 && destination == 0) ||
+        capacity < input_length) return false;
+
+    for (size_t i = 0; i < input_length; ++i) destination[i] = input_buffer[i];
+    *length = input_length;
+    finish_input_line();
+    return true;
+}
+
+void terminal_input_enter(void) {
+    finish_input_line();
 }
 
 void terminal_input_backspace(void) {
