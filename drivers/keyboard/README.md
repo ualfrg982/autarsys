@@ -4,17 +4,17 @@
 
 El kernel recibe Set 1 mediante IRQ1 del i8042 y consume los bytes en contexto normal. `scancode_set1.c` produce identificadores físicos; `keyboard.c` mantiene modificadores y entrega eventos Unicode, Enter, Backspace o Escape. Los mapas están en `kernel/input/keymap.c`; ES es el predeterminado (`include/autarsys/config.h`) y US está disponible.
 
-Alt izquierdo no genera texto ni activa AltGr. Alt derecho con prefijo `E0` activa el tercer nivel; Shift+AltGr usa el cuarto. Ctrl y Alt izquierdo suprimen caracteres. Shift y Caps Lock se combinan con XOR para las letras.
+Alt izquierdo y AltGr derecho (`E0 38`) conservan estados internos distintos, pero ambos seleccionan el mismo nivel alternativo del mapa; con Shift seleccionan el cuarto nivel. Ctrl izquierdo y derecho se agregan en un estado lógico común y suprimen escritura. Shift izquierdo y derecho también son equivalentes. Shift+Espacio emite un evento de salto visual de línea y no confirma ni ejecuta el comando; un Enter normal sí lo hace. Shift y Caps Lock se combinan con XOR para las letras.
 
 ## Mapas y teclas muertas
 
-En ES se conservan los signos existentes y se completan, entre otros, AltGr+1 `|`, AltGr+2 `@`, AltGr+3 `#`, AltGr+4 `°` / Shift+AltGr+4 `×`, AltGr+5 `€` / Shift+AltGr+5 `¢`, AltGr+6 `¬`, AltGr+posición de corchete izquierda `[` / Shift+AltGr `{`, AltGr+posición de corchete derecha `]` / Shift+AltGr `}`, AltGr+posición grave `\` y AltGr+igual `^`. La tecla ISO adicional Set 1 `0x56` produce `<` y `>` con Shift. `ñ/Ñ` y `ç/Ç` conservan sus posiciones ES.
+En ES se conservan los signos existentes y se completan, entre otros, Alt+1 `|`, Alt+2 `@`, Alt+3 `#`, Alt+4 `☺`, Alt+5 `€` / Shift+Alt+5 `¢`, Alt+6 `¬`, Alt+7 `×`, Alt+8 `▒` (glifo checkerboard), Alt+9 `█`, Alt+0 `□`, Alt+posición de corchete izquierda `[` / Shift+Alt `{`, Alt+posición de corchete derecha `]` / Shift+Alt `}`, Alt+posición `º` `\` y Alt+tecla `¡` (vacío). Shift+3 produce `♥`; `º` produce `°` y con Shift `^`. La tecla física `´` produce acento muerto con base y diéresis muerta con Shift, y `{` con Alt. La antigua posición de tecla muerta de corchete queda vacía con base y produce `^` con Shift. La tecla `ç` produce `}` con Alt y conserva `|` con Shift+Alt. La tecla ISO adicional Set 1 `0x56` produce `<` y `>` con Shift. `ñ/Ñ` y `ç/Ç` conservan sus posiciones ES.
 
-En US se conservan los niveles base/Shift. AltGr añade `ñ/Ñ` en N, `ç/Ç` en C, `€` en E, `¢` en Shift+AltGr+5, `¬` en AltGr+6, `°` en AltGr+O y `×` en AltGr+X. La tecla grave junto al 1 actúa como tecla muerta: normal para agudo y Shift para diéresis.
+En US se conservan los niveles base/Shift. Alt compartido añade `ñ/Ñ` en N, `ç/Ç` en C, `€` en E, `¢` en Shift+Alt+5, `¬` en Alt+6, `°` en Alt+O y `×` en Alt+X. La tecla grave junto al 1 actúa como tecla muerta: normal para agudo y Shift para diéresis.
 
-En ES la posición física que corresponde al acento agudo produce tecla muerta con normal y diéresis con Shift. Solo se componen `a/e/i/o/u` y sus mayúsculas con agudo, y `u/U` con diéresis. Un símbolo, consonante o espacio siguiente cancela la composición y se procesa normalmente. Backspace, Enter y Escape también la cancelan; Escape produce un evento, nunca un carácter.
+En ES la posición física `KEY_APOSTROPHE_POSITION` (tecla rotulada `´/¨`) produce tecla muerta con normal y diéresis con Shift. Solo se componen `a/e/i/o/u` y sus mayúsculas con agudo, y `u/U` con diéresis. Un símbolo, consonante, espacio o tecla sin asignación en el nivel activo cancela la composición; la tecla imprimible se procesa normalmente si corresponde. Backspace, Enter y Escape también cancelan la composición; Escape produce un evento, nunca un carácter.
 
-El charset incluye caracteres adicionales que siguen sin atajo, como algunos glifos gráficos, corazón y sonrisa. No se asignan deliberadamente. `~` tampoco existe en la fuente. `charset.c` es la autoridad para saber si un punto Unicode se puede dibujar.
+Los glifos gráficos de contorno, barra vertical, bloque y tablero admiten los alias Unicode U+25A1, U+2502, U+2588 y U+2592, respectivamente; corazón y sonrisa usan U+2665 y U+263B. `char [character]` informa del nombre simbólico interno. `~` no existe en la fuente. `charset.c` es la autoridad para saber si un punto Unicode se puede dibujar.
 
 ## Cancelación de comandos
 

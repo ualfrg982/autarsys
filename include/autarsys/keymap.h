@@ -14,8 +14,8 @@ typedef struct autarsys_key_modifiers {
     bool shift;
     bool caps_lock;
     bool ctrl;
-    bool alt;   /* Left Alt: suppresses text; it is not AltGr. */
-    bool altgr; /* Right Alt (E0 38): selects the AltGr map level. */
+    bool alt;   /* Left Alt state, kept distinct from AltGr. */
+    bool altgr; /* Right Alt (E0 38) state, kept distinct from Alt. */
 } autarsys_key_modifiers_t;
 
 typedef enum autarsys_dead_key {
@@ -29,6 +29,7 @@ typedef enum autarsys_key_event_type {
     AUTARSYS_KEY_EVENT_ENTER,
     AUTARSYS_KEY_EVENT_BACKSPACE,
     AUTARSYS_KEY_EVENT_ESCAPE,
+    AUTARSYS_KEY_EVENT_LINE_BREAK,
     /* Internal translation result; keyboard_try_get_event consumes it. */
     AUTARSYS_KEY_EVENT_DEAD_KEY
 } autarsys_key_event_type_t;

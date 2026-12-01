@@ -109,25 +109,30 @@ bool keyboard_try_get_event(autarsys_key_event_t *event) {
     while (keyboard_try_pop_scancode(&scancode)) {
         autarsys_key_transition_t transition;
         if (!scancode_set1_feed(scancode, &transition)) continue;
-        if (update_modifier(&transition) || !transition.pressed) continue;
-        if (autarsys_keymap_translate(AUTARSYS_KEYBOARD_LAYOUT_DEFAULT,
-                                     transition.key, &modifiers, event)) {
-            if (event->type == AUTARSYS_KEY_EVENT_DEAD_KEY) {
-                pending_dead_key = event->dead_key;
-                continue;
-            }
-            if (pending_dead_key != AUTARSYS_DEAD_KEY_NONE) {
-                const autarsys_dead_key_t pending = pending_dead_key;
-                pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
-                if (event->type == AUTARSYS_KEY_EVENT_BACKSPACE) continue;
-                if (event->type == AUTARSYS_KEY_EVENT_CHARACTER) {
-                    const uint32_t composed = compose_dead_key(pending,
-                                                               event->codepoint);
-                    if (composed != 0) event->codepoint = composed;
-                }
-            }
-            return true;
+        if (update_modifier(&transition)) continue;
+        if (!transition.pressed) continue;
+
+        if (!autarsys_keymap_translate(AUTARSYS_KEYBOARD_LAYOUT_DEFAULT,
+                                      transition.key, &modifiers, event)) {
+            /* A pressed non-modifier with no mapping cancels composition. */
+            pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
+            continue;
         }
+        if (event->type == AUTARSYS_KEY_EVENT_DEAD_KEY) {
+            pending_dead_key = event->dead_key;
+            continue;
+        }
+        if (pending_dead_key != AUTARSYS_DEAD_KEY_NONE) {
+            const autarsys_dead_key_t pending = pending_dead_key;
+            pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
+            if (event->type == AUTARSYS_KEY_EVENT_BACKSPACE) continue;
+            if (event->type == AUTARSYS_KEY_EVENT_CHARACTER) {
+                const uint32_t composed = compose_dead_key(pending,
+                                                           event->codepoint);
+                if (composed != 0) event->codepoint = composed;
+            }
+        }
+        return true;
     }
     return false;
 }

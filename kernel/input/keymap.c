@@ -1,7 +1,7 @@
 #include <autarsys/keymap.h>
 
 struct key_mapping {
-    uint32_t level[4]; /* base, Shift, AltGr, Shift+AltGr */
+    uint32_t level[4]; /* base, Shift, Alt, Shift+Alt */
     bool letter_case;
     bool altgr_letter_case;
     autarsys_dead_key_t dead[4];
@@ -50,24 +50,24 @@ static const struct key_mapping us_map[KEYCODE_COUNT] = {
 static const struct key_mapping es_map[KEYCODE_COUNT] = {
     [KEY_DIGIT_1] = MAP4('1', '!', '|', 0),
     [KEY_DIGIT_2] = MAP4('2', '"', '@', 0),
-    [KEY_DIGIT_3] = MAP4('3', 0, '#', 0),
-    [KEY_DIGIT_4] = MAP4('4', '$', 0x00B0u, 0x00D7u),
+    [KEY_DIGIT_3] = MAP4('3', 0x2665u, '#', 0),
+    [KEY_DIGIT_4] = MAP4('4', '$', 0x263Bu, 0x00D7u),
     [KEY_DIGIT_5] = MAP4('5', '%', 0x20ACu, 0x00A2u),
     [KEY_DIGIT_6] = MAP4('6', '&', 0x00ACu, 0),
-    [KEY_DIGIT_7] = MAP4('7', '/', 0, 0),
-    [KEY_DIGIT_8] = MAP4('8', '(', 0, 0),
-    [KEY_DIGIT_9] = MAP4('9', ')', 0, 0),
-    [KEY_DIGIT_0] = MAP4('0', '=', 0, 0),
+    [KEY_DIGIT_7] = MAP4('7', '/', 0x00D7u, 0),
+    [KEY_DIGIT_8] = MAP4('8', '(', 0x2592u, 0),
+    [KEY_DIGIT_9] = MAP4('9', ')', 0x2588u, 0),
+    [KEY_DIGIT_0] = MAP4('0', '=', 0x25A1u, 0),
     [KEY_MINUS_POSITION] = MAP4('\'', '?', 0, 0),
-    [KEY_EQUAL_POSITION] = MAP4(0x00A1u, 0x00BFu, '^', 0),
-    [KEY_LEFT_BRACKET_POSITION] = DEAD4(AUTARSYS_DEAD_KEY_ACUTE,
-                                        AUTARSYS_DEAD_KEY_DIAERESIS, '[', '{'),
+    [KEY_EQUAL_POSITION] = MAP4(0x00A1u, 0x00BFu, 0, 0),
+    [KEY_LEFT_BRACKET_POSITION] = MAP4(0, '^', '[', '{'),
     [KEY_RIGHT_BRACKET_POSITION] = MAP4('+', '*', ']', '}'),
-    [KEY_BACKSLASH_POSITION] = LETTER4(0x00E7u, 0x00C7u, '\\', '|'),
+    [KEY_BACKSLASH_POSITION] = LETTER4(0x00E7u, 0x00C7u, '}', '|'),
     [KEY_ISO_EXTRA_POSITION] = MAP4('<', '>', 0, 0),
     [KEY_SEMICOLON_POSITION] = LETTER4(0x00F1u, 0x00D1u, 0, 0),
-    [KEY_APOSTROPHE_POSITION] = MAP4('\'', '"', 0, 0),
-    [KEY_GRAVE_POSITION] = MAP4(0, 0, '\\', 0),
+    [KEY_APOSTROPHE_POSITION] = DEAD4(AUTARSYS_DEAD_KEY_ACUTE,
+                                      AUTARSYS_DEAD_KEY_DIAERESIS, '{', 0),
+    [KEY_GRAVE_POSITION] = MAP4(0x00B0u, '^', '\\', 0),
     [KEY_COMMA_POSITION] = MAP4(',', ';', 0, 0),
     [KEY_PERIOD_POSITION] = MAP4('.', ':', 0, 0),
     [KEY_SLASH_POSITION] = MAP4('-', '_', 0, 0),
@@ -104,8 +104,16 @@ bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,
         return true;
     }
 
-    /* Ctrl and left Alt remain non-writing modifiers. */
-    if (modifiers->ctrl || modifiers->alt) return false;
+    /* Ctrl has no writing map. Left Alt and AltGr share the alternate map. */
+    if (modifiers->ctrl) return false;
+
+    if (key == KEY_SPACE && modifiers->shift &&
+        !modifiers->alt && !modifiers->altgr) {
+        event->type = AUTARSYS_KEY_EVENT_LINE_BREAK;
+        event->codepoint = 0;
+        event->dead_key = AUTARSYS_DEAD_KEY_NONE;
+        return true;
+    }
 
     if (key == KEY_ENTER) {
         event->type = AUTARSYS_KEY_EVENT_ENTER;
@@ -122,7 +130,8 @@ bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,
     const struct key_mapping *map =
         layout == AUTARSYS_KEYBOARD_LAYOUT_ES ? es_map : us_map;
     const struct key_mapping mapping = map[key];
-    const unsigned level = modifiers->altgr
+    const bool alt_layer = modifiers->alt || modifiers->altgr;
+    const unsigned level = alt_layer
         ? (modifiers->shift ? 3u : 2u)
         : (modifiers->shift ? 1u : 0u);
 
@@ -136,7 +145,7 @@ bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,
     uint32_t codepoint;
     if (is_letter(key)) {
         const bool uppercase = modifiers->shift != modifiers->caps_lock;
-        if (modifiers->altgr) {
+        if (alt_layer) {
             if (mapping.altgr_letter_case)
                 codepoint = mapping.level[uppercase ? 3u : 2u];
             else
@@ -146,7 +155,7 @@ bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,
         }
     } else if (mapping.letter_case) {
         const bool uppercase = modifiers->shift != modifiers->caps_lock;
-        const unsigned letter_level = modifiers->altgr
+        const unsigned letter_level = alt_layer
             ? (modifiers->shift ? 3u : 2u)
             : (uppercase ? 1u : 0u);
         codepoint = mapping.level[letter_level];

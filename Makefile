@@ -49,6 +49,8 @@ SOURCES := \
     kernel/command/builtin/color.c \
     kernel/command/builtin/info.c \
     kernel/command/builtin/help.c \
+    kernel/command/builtin/command.c \
+    kernel/command/builtin/char.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \

@@ -9,5 +9,7 @@ autarsys_command_result_t builtin_clear(const autarsys_command_context_t *contex
 autarsys_command_result_t builtin_color(const autarsys_command_context_t *context);
 autarsys_command_result_t builtin_info(const autarsys_command_context_t *context);
 autarsys_command_result_t builtin_help(const autarsys_command_context_t *context);
+autarsys_command_result_t builtin_command(const autarsys_command_context_t *context);
+autarsys_command_result_t builtin_char(const autarsys_command_context_t *context);
 
 #endif

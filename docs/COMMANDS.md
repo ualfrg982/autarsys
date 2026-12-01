@@ -2,7 +2,7 @@
 
 ## Estado
 
-El parser, el registro estático, el despacho genérico y los seis comandos integrados están **IMPLEMENTADOS**. El intérprete inicializa el registro y `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info` y `help`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
+El parser, el registro estático, el despacho genérico y los ocho comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command` y `char`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
 
 ## Entrega de entrada
 
@@ -34,6 +34,8 @@ Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación 
 | `color` | `color [color]` | Cambia el primer plano para lo que se dibuje a continuación. Nombres: `white`, `red`, `green`, `blue`, `yellow`, `magenta`, `cyan`. `black` queda reservado al fondo. |
 | `info` | `info` | Emite el mismo banner compartido con el marcador `<>`. |
 | `help` | `help` | Recorre el registro y presenta sintaxis/descripción, incluido él mismo. Los comandos nuevos aparecen al registrarse correctamente. |
+| `command` | `command` | Muestra `Which one?`. |
+| `char` | `char [character]` | Muestra el identificador interno del carácter Unicode indicado, por ejemplo `AUTARSYS_CHAR_N_TILDE`. Acepta un punto de código soportado como único argumento. |
 
 La tabla de `test` contiene 121 celdas: SPACE (sin píxeles) seguido de los 120 códigos 8–127; por ello son quince filas completas y una última fila de una celda. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
 

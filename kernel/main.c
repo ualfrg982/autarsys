@@ -57,6 +57,10 @@ static void handle_key_event(const autarsys_key_event_t *event) {
             }
             break;
         }
+        case AUTARSYS_KEY_EVENT_LINE_BREAK:
+            /* Shift+Space commits a visual line without invoking the parser. */
+            terminal_input_enter();
+            break;
         case AUTARSYS_KEY_EVENT_BACKSPACE:
             terminal_input_backspace();
             break;

@@ -122,3 +122,15 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **Build/ISO/ELF:** `make -B kernel` recompiló el kernel sin advertencias; `make iso` completó y ejecutó `limine bios-install`. `nm -u build/autarsys.elf` quedó vacío y `git diff --check` pasó.
 - **QEMU UEFI:** la ISO arrancó con QEMU q35/OVMF headless; COM1 confirmó entrada al kernel e inicialización del teclado. El monitor QEMU y capturas del framebuffer mostraron entrada PS/2, incluyendo `ñ` ES y `@` AltGr. No se validó visualmente el layout US ni la cancelación Escape en un comando largo; esta última se comprobó determinísticamente host-side. El monitor HMP no permitió sincronizar una pulsación de Escape con fiabilidad sobre los comandos breves actuales.
 - **Archivos preservados:** no se modificaron fuente, charset, escala, paleta, terminal visual ni protocolo IRQ1; no se hicieron commits.
+# Ajustes de teclado y consulta del charset
+
+- **IMPLEMENTADO:** Alt izquierdo y AltGr derecho mantienen estados físicos separados y acceden al mismo nivel alternativo del mapa; Ctrl izquierdo/derecho y Shift izquierdo/derecho se agregan en estados equivalentes.
+- **IMPLEMENTADO:** Shift+Espacio emite un evento de salto visual atendido por la terminal sin entregar una línea al intérprete. `command` muestra `Which one?`; `char [character]` informa el nombre simbólico para un único punto Unicode presente en el charset.
+- **IMPLEMENTADO:** mapa ES ajustado para los símbolos indicados; U+25A1/U+2502/U+2588/U+2592 son alias de los glifos gráficos ya existentes. Renombrados los identificadores internos de Ñ a `N_TILDE`.
+- **Validación:** no se ejecutaron pruebas ni compilaciones, según el alcance solicitado. Se revisó el diff y las referencias editadas.
+
+## Corrección de composición de teclado
+
+- **Causa corregida:** una tecla no asignada en el nivel activo no emitía evento y dejaba `pending_dead_key` activo. La siguiente tecla imprimible podía recibir una composición inesperada, dando la impresión de que varias asignaciones se habían desplazado.
+- **Cambio:** una pulsación no modificadora sin traducción ahora cancela la composición pendiente; las transiciones de modificadores y sus liberaciones no la cancelan, para permitir mantener Shift durante la composición.
+- **Validación ejecutada:** harness host-side con ASan/UBSan para agudo+`a` → `á`, Shift+diéresis+`U` → `Ü`, cancelación tras tecla alternativa sin asignación, liberación/restablecimiento de Alt y Shift+Espacio. `make -B kernel` y `make iso` finalizaron correctamente. QEMU UEFI arrancó hasta el bucle de entrada; no se realizó comprobación visual interactiva de caracteres.

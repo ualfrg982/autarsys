@@ -16,7 +16,7 @@ El kernel hereda de Limine la GDT y usa el CS actual como selector de las puerta
 
 ## Teclado y mapas
 
-La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`. Set 1 se convierte a `autarsys_keycode_t`; `keyboard.c` mantiene por separado Shift izquierdo/derecho, Caps, Ctrl, Alt izquierdo y AltGr derecho (`E0 38`); `keymap.c` aplica niveles base, Shift, AltGr y Shift+AltGr. El mapa se selecciona en `include/autarsys/config.h` (ES por defecto). La composición se limita al acento agudo y la diéresis documentados en `drivers/keyboard/README.md`; no se implementa Unicode genérico. Escape es evento y no carácter. No consumas la cola raw junto con la API de eventos.
+La cola SPSC tiene un único consumidor normal: `keyboard_try_get_event()`. Set 1 se convierte a `autarsys_keycode_t`; `keyboard.c` mantiene por separado Shift izquierdo/derecho, Caps, Ctrl izquierdo/derecho, Alt izquierdo y AltGr derecho (`E0 38`). Ctrl y Shift se agregan como estados lógicos equivalentes; Alt y AltGr seleccionan el mismo mapa alternativo sin perder sus estados físicos distintos. `keymap.c` aplica niveles base, Shift, Alt y Shift+Alt. Shift+Espacio produce un evento de salto visual y no entrega la línea al intérprete. El mapa se selecciona en `include/autarsys/config.h` (ES por defecto). La composición se limita al acento agudo y la diéresis documentados en `drivers/keyboard/README.md`; no se implementa Unicode genérico. Escape es evento y no carácter. No consumas la cola raw junto con la API de eventos.
 
 ## Intérprete de comandos
 
