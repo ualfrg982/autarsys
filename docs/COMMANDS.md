@@ -22,6 +22,8 @@ Cada token es `autarsys_text_span_t` (`data`, `length`) y referencia la línea o
 
 `command_registry_count()`, `command_registry_get()`, `command_registry_find()` y `command_registry_contains()` permiten consultar el registro, también para que `help` recorra las definiciones. No se reserva memoria dinámicamente. Los manejadores devuelven éxito o `AUTARSYS_COMMAND_INVALID_PARAMETER`; el intérprete centraliza los mensajes de error.
 
+Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación y un callback de cancelación. Debe consultar `command_context_should_cancel()` antes de efectos difíciles de revertir y periódicamente durante trabajo largo, devolviendo `AUTARSYS_COMMAND_INTERRUPTED` si se solicita parar. El intérprete muestra exactamente `<> Process interrupted.`. Escape solicita la cancelación; mientras corre un comando, caracteres, Enter y Backspace se consumen y descartan, y después se drena cualquier evento pendiente antes del siguiente `<User> `. Los comandos actuales no solicitan entrada interactiva; para añadirla en el futuro hará falta una política explícita de distribución de eventos. Escape queda reservado como cancelación general.
+
 ## Comandos integrados
 
 | Comando | Sintaxis | Comportamiento |

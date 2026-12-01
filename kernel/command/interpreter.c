@@ -2,12 +2,19 @@
 #include <autarsys/command_interpreter.h>
 #include <autarsys/terminal.h>
 
+bool command_context_should_cancel(const autarsys_command_context_t *context) {
+    return context != 0 && context->cancellation_requested != 0 &&
+           context->cancellation_requested(context->cancellation_userdata);
+}
+
 bool command_interpreter_init(void) {
     command_registry_init();
     return true;
 }
 
-void command_interpreter_process(const uint32_t *line, size_t line_length) {
+void command_interpreter_process(const uint32_t *line, size_t line_length,
+                                 autarsys_command_cancel_callback_t cancel,
+                                 void *cancel_userdata) {
     autarsys_text_span_t arguments[AUTARSYS_COMMAND_MAX_ARGUMENTS];
     autarsys_command_invocation_t invocation;
     const autarsys_command_parse_status_t parse_status = command_parse_line(
@@ -31,7 +38,19 @@ void command_interpreter_process(const uint32_t *line, size_t line_length) {
         return;
     }
 
-    if (definition->handler(&invocation) != AUTARSYS_COMMAND_OK) {
+    const autarsys_command_context_t context = {
+        .invocation = &invocation,
+        .cancellation_requested = cancel,
+        .cancellation_userdata = cancel_userdata
+    };
+    autarsys_command_result_t result = command_context_should_cancel(&context)
+        ? AUTARSYS_COMMAND_INTERRUPTED : definition->handler(&context);
+    if (command_context_should_cancel(&context))
+        result = AUTARSYS_COMMAND_INTERRUPTED;
+
+    if (result == AUTARSYS_COMMAND_INTERRUPTED) {
+        terminal_write_console_line("Process interrupted.");
+    } else if (result == AUTARSYS_COMMAND_INVALID_PARAMETER) {
         terminal_write_console_line("Invalid parameter.");
     }
 }

@@ -22,6 +22,21 @@ static __attribute__((noreturn)) void boot_error(const char *message) {
     halt_forever();
 }
 
+struct command_cancellation_state {
+    bool escape_requested;
+};
+
+static bool poll_command_cancellation(void *userdata) {
+    struct command_cancellation_state *state = userdata;
+    autarsys_key_event_t event;
+    while (keyboard_try_get_event(&event)) {
+        if (event.type == AUTARSYS_KEY_EVENT_ESCAPE)
+            state->escape_requested = true;
+        /* All other input is intentionally discarded during command execution. */
+    }
+    return state->escape_requested;
+}
+
 static void handle_key_event(const autarsys_key_event_t *event) {
     switch (event->type) {
         case AUTARSYS_KEY_EVENT_CHARACTER:
@@ -33,13 +48,20 @@ static void handle_key_event(const autarsys_key_event_t *event) {
             size_t line_length;
             if (terminal_input_submit(line, AUTARSYS_TERMINAL_INPUT_CAPACITY,
                                       &line_length)) {
-                command_interpreter_process(line, line_length);
+                struct command_cancellation_state cancellation = {false};
+                command_interpreter_process(line, line_length,
+                                            poll_command_cancellation,
+                                            &cancellation);
+                keyboard_discard_pending_events();
                 terminal_begin_input();
             }
             break;
         }
         case AUTARSYS_KEY_EVENT_BACKSPACE:
             terminal_input_backspace();
+            break;
+        case AUTARSYS_KEY_EVENT_ESCAPE:
+            /* Escape is reserved for command cancellation; idle Escape is ignored. */
             break;
         default:
             break;

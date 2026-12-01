@@ -14,18 +14,29 @@ typedef struct autarsys_key_modifiers {
     bool shift;
     bool caps_lock;
     bool ctrl;
-    bool alt;
+    bool alt;   /* Left Alt: suppresses text; it is not AltGr. */
+    bool altgr; /* Right Alt (E0 38): selects the AltGr map level. */
 } autarsys_key_modifiers_t;
+
+typedef enum autarsys_dead_key {
+    AUTARSYS_DEAD_KEY_NONE,
+    AUTARSYS_DEAD_KEY_ACUTE,
+    AUTARSYS_DEAD_KEY_DIAERESIS
+} autarsys_dead_key_t;
 
 typedef enum autarsys_key_event_type {
     AUTARSYS_KEY_EVENT_CHARACTER,
     AUTARSYS_KEY_EVENT_ENTER,
-    AUTARSYS_KEY_EVENT_BACKSPACE
+    AUTARSYS_KEY_EVENT_BACKSPACE,
+    AUTARSYS_KEY_EVENT_ESCAPE,
+    /* Internal translation result; keyboard_try_get_event consumes it. */
+    AUTARSYS_KEY_EVENT_DEAD_KEY
 } autarsys_key_event_type_t;
 
 typedef struct autarsys_key_event {
     autarsys_key_event_type_t type;
     uint32_t codepoint;
+    autarsys_dead_key_t dead_key;
 } autarsys_key_event_t;
 
 bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,

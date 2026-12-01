@@ -14,9 +14,9 @@ static bool append_ascii(char *destination, size_t capacity, size_t *length,
     return true;
 }
 
-autarsys_command_result_t builtin_help(const autarsys_command_invocation_t *invocation) {
-    (void)invocation;
+autarsys_command_result_t builtin_help(const autarsys_command_context_t *context) {
     const size_t count = command_registry_count();
+    if (command_context_should_cancel(context)) return AUTARSYS_COMMAND_INTERRUPTED;
     if (count == 0) {
         terminal_write_console_line("No commands are registered.");
         return AUTARSYS_COMMAND_OK;
@@ -24,6 +24,8 @@ autarsys_command_result_t builtin_help(const autarsys_command_invocation_t *invo
 
     terminal_write_console_line("Available commands:");
     for (size_t i = 0; i < count; ++i) {
+        if (command_context_should_cancel(context))
+            return AUTARSYS_COMMAND_INTERRUPTED;
         const autarsys_command_definition_t *definition = command_registry_get(i);
         char line[HELP_LINE_CAPACITY];
         size_t length = 0;

@@ -27,11 +27,22 @@ typedef struct {
 
 typedef enum {
     AUTARSYS_COMMAND_OK,
-    AUTARSYS_COMMAND_INVALID_PARAMETER
+    AUTARSYS_COMMAND_INVALID_PARAMETER,
+    AUTARSYS_COMMAND_INTERRUPTED
 } autarsys_command_result_t;
 
+typedef bool (*autarsys_command_cancel_callback_t)(void *userdata);
+
+typedef struct {
+    const autarsys_command_invocation_t *invocation;
+    autarsys_command_cancel_callback_t cancellation_requested;
+    void *cancellation_userdata;
+} autarsys_command_context_t;
+
+bool command_context_should_cancel(const autarsys_command_context_t *context);
+
 typedef autarsys_command_result_t (*autarsys_command_handler_t)(
-    const autarsys_command_invocation_t *invocation);
+    const autarsys_command_context_t *context);
 
 typedef struct {
     const char *name;

@@ -8,7 +8,7 @@ Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, f
 
 ## 0.2 — CPU, teclado y shell (**IMPLEMENTADO PARCIALMENTE**)
 
-**IMPLEMENTADO:** IDT, PIC, IRQ1/PS2, decodificador Set 1, mapas ES/US y terminal con edición fija de 256 puntos, marcadores, wrap y scroll. El intérprete analiza spans Unicode, registra comandos estáticos, valida argumentos y centraliza errores. Subfase C añade `test`, `say`, `clear`, `color`, `info` y `help`; `help` enumera el registro y `info` comparte el banner de arranque. **PENDIENTE:** GDT propia, gestión de excepciones, temporizador, historial, scrollback y shell completa.
+**IMPLEMENTADO:** IDT, PIC, IRQ1/PS2, decodificador Set 1, mapas ES/US con AltGr y composición limitada de teclas muertas, evento Escape y terminal con edición fija de 256 puntos, marcadores, wrap y scroll. Los comandos registrados pueden detenerse cooperativamente con Escape y descartan entrada ordinaria durante su ejecución. El intérprete analiza spans Unicode, registra comandos estáticos, valida argumentos y centraliza errores. Subfase C añade `test`, `say`, `clear`, `color`, `info` y `help`. **PENDIENTE:** comandos interactivos, GDT propia, gestión de excepciones, temporizador, historial, scrollback y shell completa.
 
 ## 0.3 — Memoria (**PLANIFICADO**)
 

@@ -27,12 +27,15 @@ static bool span_equals_ascii(autarsys_text_span_t span, const char *text) {
     return i == span.length && text[i] == '\0';
 }
 
-autarsys_command_result_t builtin_color(const autarsys_command_invocation_t *invocation) {
+autarsys_command_result_t builtin_color(const autarsys_command_context_t *context) {
+    const autarsys_command_invocation_t *invocation = context->invocation;
     if (invocation->argument_count != 1) return AUTARSYS_COMMAND_INVALID_PARAMETER;
 
     const autarsys_text_span_t argument = invocation->arguments[0];
     for (size_t i = 0; i < sizeof(colors) / sizeof(colors[0]); ++i) {
         if (span_equals_ascii(argument, colors[i].name)) {
+            if (command_context_should_cancel(context))
+                return AUTARSYS_COMMAND_INTERRUPTED;
             terminal_set_foreground(colors[i].color);
             return AUTARSYS_COMMAND_OK;
         }

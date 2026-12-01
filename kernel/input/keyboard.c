@@ -18,6 +18,7 @@ static bool left_ctrl_down;
 static bool right_ctrl_down;
 static bool left_alt_down;
 static bool right_alt_down;
+static autarsys_dead_key_t pending_dead_key;
 
 static bool update_modifier(const autarsys_key_transition_t *transition) {
     const bool pressed = transition->pressed != 0;
@@ -44,11 +45,11 @@ static bool update_modifier(const autarsys_key_transition_t *transition) {
             return true;
         case KEY_LEFT_ALT:
             left_alt_down = pressed;
-            modifiers.alt = left_alt_down || right_alt_down;
+            modifiers.alt = left_alt_down;
             return true;
         case KEY_RIGHT_ALT:
             right_alt_down = pressed;
-            modifiers.alt = left_alt_down || right_alt_down;
+            modifiers.altgr = right_alt_down;
             return true;
         default:
             return false;
@@ -67,7 +68,26 @@ void keyboard_init(void) {
     right_ctrl_down = false;
     left_alt_down = false;
     right_alt_down = false;
+    pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
     scancode_set1_init();
+}
+
+static uint32_t compose_dead_key(autarsys_dead_key_t dead, uint32_t codepoint) {
+    if (dead == AUTARSYS_DEAD_KEY_ACUTE) {
+        switch (codepoint) {
+            case 'a': return 0x00E1u; case 'e': return 0x00E9u;
+            case 'i': return 0x00EDu; case 'o': return 0x00F3u;
+            case 'u': return 0x00FAu; case 'A': return 0x00C1u;
+            case 'E': return 0x00C9u; case 'I': return 0x00CDu;
+            case 'O': return 0x00D3u; case 'U': return 0x00DAu;
+            default: return 0;
+        }
+    }
+    if (dead == AUTARSYS_DEAD_KEY_DIAERESIS) {
+        if (codepoint == 'u') return 0x00FCu;
+        if (codepoint == 'U') return 0x00DCu;
+    }
+    return 0;
 }
 
 bool keyboard_try_pop_scancode(uint8_t *scancode) {
@@ -92,10 +112,32 @@ bool keyboard_try_get_event(autarsys_key_event_t *event) {
         if (update_modifier(&transition) || !transition.pressed) continue;
         if (autarsys_keymap_translate(AUTARSYS_KEYBOARD_LAYOUT_DEFAULT,
                                      transition.key, &modifiers, event)) {
+            if (event->type == AUTARSYS_KEY_EVENT_DEAD_KEY) {
+                pending_dead_key = event->dead_key;
+                continue;
+            }
+            if (pending_dead_key != AUTARSYS_DEAD_KEY_NONE) {
+                const autarsys_dead_key_t pending = pending_dead_key;
+                pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
+                if (event->type == AUTARSYS_KEY_EVENT_BACKSPACE) continue;
+                if (event->type == AUTARSYS_KEY_EVENT_CHARACTER) {
+                    const uint32_t composed = compose_dead_key(pending,
+                                                               event->codepoint);
+                    if (composed != 0) event->codepoint = composed;
+                }
+            }
             return true;
         }
     }
     return false;
+}
+
+void keyboard_discard_pending_events(void) {
+    autarsys_key_event_t discarded;
+    while (keyboard_try_get_event(&discarded)) {
+        /* Consuming the event also keeps modifier/dead-key state synchronized. */
+    }
+    pending_dead_key = AUTARSYS_DEAD_KEY_NONE;
 }
 
 uint32_t keyboard_scancode_overflow_count(void) {

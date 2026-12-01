@@ -69,6 +69,7 @@ static autarsys_keycode_t normal_key(uint8_t code) {
         case 0x33: return KEY_COMMA_POSITION;
         case 0x34: return KEY_PERIOD_POSITION;
         case 0x35: return KEY_SLASH_POSITION;
+        case 0x56: return KEY_ISO_EXTRA_POSITION;
         case 0x36: return KEY_RIGHT_SHIFT;
         case 0x38: return KEY_LEFT_ALT;
         case 0x39: return KEY_SPACE;
