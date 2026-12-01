@@ -2,7 +2,7 @@
 
 Autarsys es un sistema operativo educativo x86-64 desarrollado desde cero. El objetivo es un sistema cerrado, de un único usuario, con kernel monolítico sencillo, CLI propia y un sistema de archivos propio. No pretende ser compatible con Linux ni ejecutar aplicaciones de otros sistemas.
 
-> **Estado del código:** hito 0.2 parcial. El kernel arranca mediante Limine y permite escribir en la terminal gráfica con mapas ES/US, espacio, Enter y Backspace. No hay shell ni ejecución de comandos. AFS, VFS y controladores de almacenamiento no están implementados.
+> **Estado del código:** hito 0.2 parcial. El kernel arranca mediante Limine y permite escribir en la terminal gráfica con mapas ES/US, espacio, Enter y Backspace. No hay shell. AFS, VFS y controladores de almacenamiento no están implementados.
 
 ## Decisiones actuales
 
