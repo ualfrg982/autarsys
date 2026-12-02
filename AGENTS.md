@@ -8,6 +8,8 @@ Autarsys is a standalone, educational x86-64 operating system, not a Linux distr
 
 Inspect the relevant source and current Git status first. Read [PROJECT.md](docs/PROJECT.md) for scope, [ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries, [DECISIONS.md](docs/DECISIONS.md) for constraints, and [ROADMAP.md](docs/ROADMAP.md) for implementation status. For storage, security, or WSL setup, also consult `docs/STORAGE_DESIGN.md`, `docs/SECURITY_MODEL.md`, or `docs/ENVIRONMENT.md`. Keep these documents aligned with actual code.
 
+Before adding or changing console commands, read [COMMANDS.md](docs/COMMANDS.md) and [COMMAND_DEVELOPMENT.md](docs/COMMAND_DEVELOPMENT.md). Update the command guide when changes affect parser rules, registration, handler context/results, cancellation, terminal output, or prompt flow.
+
 ## Structure and Style
 
 Kernel code is under `kernel/`, public kernel interfaces under `include/autarsys/`, boot configuration under `boot/`, and planned drivers and system services under `drivers/` and `system/`. Keep hardware access out of shell code and filesystem formats independent of block drivers. C uses four-space indentation, lowercase `snake_case` names, and freestanding interfaces. Keep generated output in ignored `build/`.

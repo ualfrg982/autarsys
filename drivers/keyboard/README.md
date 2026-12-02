@@ -4,7 +4,7 @@
 
 El kernel recibe Set 1 mediante IRQ1 del i8042 y consume los bytes en contexto normal. `scancode_set1.c` produce identificadores físicos; `keyboard.c` mantiene modificadores y entrega eventos Unicode, Enter, Backspace o Escape. Los mapas están en `kernel/input/keymap.c`; ES es el predeterminado (`include/autarsys/config.h`) y US está disponible.
 
-Alt izquierdo y AltGr derecho (`E0 38`) conservan estados internos distintos, pero ambos seleccionan el mismo nivel alternativo del mapa; con Shift seleccionan el cuarto nivel. Ctrl izquierdo y derecho se agregan en un estado lógico común y suprimen escritura. Shift izquierdo y derecho también son equivalentes. Shift+Espacio emite un evento de salto visual de línea y no confirma ni ejecuta el comando; un Enter normal sí lo hace. Shift y Caps Lock se combinan con XOR para las letras.
+Alt izquierdo y AltGr derecho (`E0 38`) conservan estados internos distintos, pero ambos seleccionan el mismo nivel alternativo del mapa; con Shift seleccionan el cuarto nivel. Ctrl izquierdo y derecho se agregan en un estado lógico común y suprimen escritura. Shift izquierdo y derecho también son equivalentes. Shift+Enter emite un evento de salto visual de línea y no confirma ni ejecuta el comando; Enter sin Shift sí confirma la línea. Shift y Caps Lock se combinan con XOR para las letras.
 
 ## Mapas y teclas muertas
 

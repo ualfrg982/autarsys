@@ -107,16 +107,10 @@ bool autarsys_keymap_translate(autarsys_keyboard_layout_t layout,
     /* Ctrl has no writing map. Left Alt and AltGr share the alternate map. */
     if (modifiers->ctrl) return false;
 
-    if (key == KEY_SPACE && modifiers->shift &&
-        !modifiers->alt && !modifiers->altgr) {
-        event->type = AUTARSYS_KEY_EVENT_LINE_BREAK;
-        event->codepoint = 0;
-        event->dead_key = AUTARSYS_DEAD_KEY_NONE;
-        return true;
-    }
-
     if (key == KEY_ENTER) {
-        event->type = AUTARSYS_KEY_EVENT_ENTER;
+        event->type = modifiers->shift
+            ? AUTARSYS_KEY_EVENT_LINE_BREAK
+            : AUTARSYS_KEY_EVENT_ENTER;
         event->codepoint = 0;
         event->dead_key = AUTARSYS_DEAD_KEY_NONE;
         return true;

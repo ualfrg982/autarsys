@@ -134,3 +134,8 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **Causa corregida:** una tecla no asignada en el nivel activo no emitía evento y dejaba `pending_dead_key` activo. La siguiente tecla imprimible podía recibir una composición inesperada, dando la impresión de que varias asignaciones se habían desplazado.
 - **Cambio:** una pulsación no modificadora sin traducción ahora cancela la composición pendiente; las transiciones de modificadores y sus liberaciones no la cancelan, para permitir mantener Shift durante la composición.
 - **Validación ejecutada:** harness host-side con ASan/UBSan para agudo+`a` → `á`, Shift+diéresis+`U` → `Ü`, cancelación tras tecla alternativa sin asignación, liberación/restablecimiento de Alt y Shift+Espacio. `make -B kernel` y `make iso` finalizaron correctamente. QEMU UEFI arrancó hasta el bucle de entrada; no se realizó comprobación visual interactiva de caracteres.
+
+## Cambio del atajo de salto de línea
+
+- **IMPLEMENTADO:** el salto visual que antes se activaba con Shift+Espacio ahora se activa con Shift+Enter. Enter sin Shift mantiene la confirmación y el procesamiento normal de la línea; Shift+Espacio vuelve a introducir un espacio.
+- **Validación:** no se ejecutaron pruebas ni compilaciones para este cambio puntual.

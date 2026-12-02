@@ -1,5 +1,7 @@
 # Intérprete y registro de comandos
 
+Para implementar un comando nuevo, sigue la [guía de desarrollo de comandos](COMMAND_DEVELOPMENT.md); este documento mantiene la sintaxis y el comportamiento de los comandos disponibles.
+
 ## Estado
 
 El parser, el registro estático, el despacho genérico y los ocho comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command` y `char`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
