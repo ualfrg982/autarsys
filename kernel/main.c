@@ -58,8 +58,8 @@ static void handle_key_event(const autarsys_key_event_t *event) {
             break;
         }
         case AUTARSYS_KEY_EVENT_LINE_BREAK:
-            /* Shift+Enter commits a visual line without invoking the parser. */
-            terminal_input_enter();
+            /* Shift+Enter separates queued commands without submitting them. */
+            terminal_input_line_break();
             break;
         case AUTARSYS_KEY_EVENT_BACKSPACE:
             terminal_input_backspace();

@@ -145,3 +145,10 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **IMPLEMENTADO:** se añadió `reboot` sin argumentos y se registró junto con los demás built-ins. El manejador muestra una respuesta breve y llama a `system_reboot()`; no se abre un nuevo prompt.
 - **Arquitectura:** la capa x86-64 solicita reset por i8042 con espera acotada y recurre a un triple fault si el controlador no reinicia la CPU. La operación queda fuera del módulo de comandos.
 - **Validación:** `make -B kernel` y `make iso` finalizaron correctamente. QEMU UEFI arrancó la ISO; con `-no-reboot`, la secuencia de teclado `reboot` + Enter terminó la instancia tras solicitar el reset. No se comprobó visualmente el mensaje en pantalla.
+
+## Despacho secuencial de líneas de comandos
+
+- **IMPLEMENTADO:** Shift+Enter conserva un LF dentro de la entrada editable en vez de vaciarla. Enter somete todo el bloque; el intérprete divide por LF y ejecuta las líneas no vacías secuencialmente. Un LF inicial y las líneas vacías se ignoran. Los comandos desconocidos y los parámetros inválidos muestran su error y no interrumpen el resto; Escape sigue deteniendo el bloque si cancela un comando activo.
+- **Edición:** Backspace elimina un LF pendiente y restaura la posición anterior si continúa visible. Un bloque que termina en LF no provoca un avance de fila adicional al someterse.
+- **Documentación:** se actualizaron la guía de comandos, guía de desarrollo, arquitectura, decisiones, proyecto, roadmap y descripción de terminal/renderizado.
+- **Validación:** `make -B kernel` completó correctamente, sin advertencias. No se ejecutó ISO ni QEMU en esta modificación.

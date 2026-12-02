@@ -10,7 +10,7 @@
 - **DECIDIDO:** un Live inicial puede leer una imagen en RAM. Persistencia USB requiere drivers USB host, almacenamiento masivo y acceso a bloques.
 - **DECIDIDO:** la interfaz gráfica usa Autarsys Mono 5×7 y códigos internos de 7 bits; texto C convencional pasa por conversión UTF-8 y códigos directos quedan disponibles para futuros drivers de entrada. La terminal usa una paleta fija de 8 índices RGB, fondo negro y primer plano seleccionable. Cada píxel lógico se escala 2× al framebuffer físico.
 - **DECIDIDO:** la recepción inicial usa IRQ1 mediante PIC 8259 remapeado y controlador PS/2/i8042 virtual, con traducción a Set 1. La IRQ almacena bytes en cola; el decodificador y los mapas corren fuera de la interrupción. GDT propia, APIC y otras interfaces de teclado siguen fuera de alcance.
-- **DECIDIDO:** Set 1 se decodifica a identificadores físicos antes de aplicar el mapa; los mapas ES/US producen eventos con puntos de código Unicode. ES es el mapa predeterminado. Alt izquierdo y AltGr derecho mantienen estados distintos y comparten el nivel alternativo; Ctrl y Shift de ambos lados son equivalentes. Shift+Enter genera un salto visual que no confirma la línea.
+- **DECIDIDO:** Set 1 se decodifica a identificadores físicos antes de aplicar el mapa; los mapas ES/US producen eventos con puntos de código Unicode. ES es el mapa predeterminado. Alt izquierdo y AltGr derecho mantienen estados distintos y comparten el nivel alternativo; Ctrl y Shift de ambos lados son equivalentes. Shift+Enter añade un LF al bloque editable sin someterlo; Enter confirma el bloque para despacho secuencial.
 
 ## Propuestas existentes
 

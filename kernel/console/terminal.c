@@ -17,7 +17,11 @@ static uint64_t rows;
 static int wrap_pending;
 static autarsys_color_t foreground = AUTARSYS_COLOR_WHITE;
 static uint32_t input_buffer[AUTARSYS_TERMINAL_INPUT_CAPACITY];
-struct input_cell_position { uint64_t column, row; int visible; };
+struct input_cell_position {
+    uint64_t column, row;
+    int visible;
+    int wrap_pending;
+};
 static struct input_cell_position input_positions[AUTARSYS_TERMINAL_INPUT_CAPACITY];
 static size_t input_length;
 static int ready;
@@ -266,7 +270,8 @@ bool terminal_input_character(uint32_t codepoint) {
     prepare_cell();
     input_buffer[input_length] = codepoint;
     input_positions[input_length] = (struct input_cell_position) {
-        .column = cursor_column, .row = cursor_row, .visible = 1
+        .column = cursor_column, .row = cursor_row, .visible = 1,
+        .wrap_pending = 0
     };
     ++input_length;
     draw_and_advance(code);
@@ -279,13 +284,28 @@ static void finish_input_line(void) {
     advance_logical_line();
 }
 
+void terminal_input_line_break(void) {
+    if (!ready || input_length >= AUTARSYS_TERMINAL_INPUT_CAPACITY) return;
+
+    input_buffer[input_length] = '\n';
+    input_positions[input_length] = (struct input_cell_position) {
+        .column = cursor_column, .row = cursor_row, .visible = 1,
+        .wrap_pending = wrap_pending
+    };
+    ++input_length;
+    advance_logical_line();
+}
+
 bool terminal_input_submit(uint32_t *destination, size_t capacity, size_t *length) {
     if (!ready || length == 0 || (input_length != 0 && destination == 0) ||
         capacity < input_length) return false;
 
     for (size_t i = 0; i < input_length; ++i) destination[i] = input_buffer[i];
     *length = input_length;
-    finish_input_line();
+    const int already_advanced = input_length != 0 &&
+        input_buffer[input_length - 1u] == '\n';
+    input_length = 0;
+    if (!already_advanced) advance_logical_line();
     return true;
 }
 
@@ -295,6 +315,17 @@ void terminal_input_enter(void) {
 
 void terminal_input_backspace(void) {
     if (!ready || input_length == 0) return;
+
+    if (input_buffer[input_length - 1u] == '\n') {
+        --input_length;
+        const struct input_cell_position position = input_positions[input_length];
+        if (position.visible) {
+            cursor_column = position.column;
+            cursor_row = position.row;
+            wrap_pending = position.wrap_pending;
+        }
+        return;
+    }
 
     uint8_t removed_code;
     if (!autarsys_try_code_from_unicode(input_buffer[input_length - 1u],

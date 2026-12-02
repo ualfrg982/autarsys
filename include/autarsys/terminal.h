@@ -26,6 +26,8 @@ void terminal_write_console_codepoints_line(const uint32_t *codepoints,
 void terminal_write_console_codes_line(const uint8_t *codes, size_t length);
 void terminal_begin_input(void);
 bool terminal_input_character(uint32_t codepoint);
+/* Adds a logical LF to pending input without submitting the line. */
+void terminal_input_line_break(void);
 /* Copy and commit the current line without displaying the next input marker. */
 bool terminal_input_submit(uint32_t *destination, size_t capacity, size_t *length);
 /* Commit the current line without copying it or starting another input line. */

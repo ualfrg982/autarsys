@@ -4,7 +4,7 @@ Esta guía describe el contrato actual del intérprete. Al cambiar el parser, el
 
 ## Capas y flujo
 
-La terminal entrega al intérprete una línea confirmada como puntos Unicode (`uint32_t`) más longitud. `command_parse_line()` crea vistas (`autarsys_text_span_t`) sobre esa línea; no copia ni termina los tokens con NUL. El intérprete busca el nombre ASCII en el registro, valida el mínimo y máximo de argumentos y llama al manejador. Este solo implementa la operación del comando y escribe mediante la API de terminal; no accede al framebuffer ni consume eventos del teclado.
+La terminal entrega al intérprete la entrada confirmada como puntos Unicode (`uint32_t`) más longitud. Shift+Enter conserva un LF dentro del mismo búfer editable y permite componer varias líneas; Enter confirma el bloque entero. El intérprete procesa cada segmento entre LF en orden, ignorando los vacíos, mediante `command_parse_line()`, que crea vistas (`autarsys_text_span_t`) sin copiar ni terminar los tokens con NUL. Los errores de comando desconocido y parámetros inválidos no detienen las líneas siguientes. Escape cancela cooperativamente el comando activo y detiene el resto del bloque. Después de procesar se abre un solo prompt nuevo.
 
 El parser separa por espacio ASCII y tabulador, ignora los separadores iniciales/finales y no implementa comillas, escapes, tuberías ni redirecciones. Conserva Unicode en argumentos. `invocation->argument_text` conserva el tramo original entre el primer y último argumento, incluidos los espacios internos; úsalo para comandos como `say` que repiten texto. Las vistas solo son válidas durante la llamada al manejador: no guardes sus punteros.
 

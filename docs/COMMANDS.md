@@ -8,13 +8,13 @@ El parser, el registro estático, el despacho genérico y los nueve comandos int
 
 ## Entrega de entrada
 
-`terminal_input_submit(destination, capacity, length)` copia los puntos Unicode de la línea confirmada, comunica su longitud y cierra la edición sin borrar el texto ni dibujar otro marcador. Si el destino no cabe, falla y mantiene la línea editable. El bucle normal pasa esa copia a `command_interpreter_process()`. Cuando el procesamiento termina, llama una sola vez a `terminal_begin_input()`; así cualquier respuesta aparece antes del siguiente `<User> `.
+`terminal_input_submit(destination, capacity, length)` copia los puntos Unicode de la entrada confirmada, incluidos los LF introducidos con Shift+Enter, comunica su longitud y cierra la edición sin borrar el texto ni dibujar otro marcador. Si el destino no cabe, falla y mantiene la entrada editable. El bucle pasa esa copia a `command_interpreter_process()`, que separa y ejecuta secuencialmente cada línea. Al terminar todo el bloque, llama una sola vez a `terminal_begin_input()`; así las respuestas aparecen antes del siguiente `<User> `.
 
-Una línea vacía o formada solo por espacios/tabs no produce salida y solo prepara la siguiente entrada. El límite de entrada sigue siendo `AUTARSYS_TERMINAL_INPUT_CAPACITY` (256 puntos por defecto).
+Shift+Enter añade un separador LF al búfer y avanza a otra fila lógica sin someter ni borrar lo escrito. Enter confirma el bloque completo. El primer LF puede estar al inicio; las líneas vacías (incluidas las formadas solo por espacios/tabs) se ignoran. Los comandos no vacíos se procesan en orden; un comando desconocido o con parámetros inválidos imprime su error y la secuencia continúa. Una cancelación con Escape detiene el bloque en el comando interrumpido. El límite total sigue siendo `AUTARSYS_TERMINAL_INPUT_CAPACITY` (256 puntos por defecto, contando los LF).
 
 ## Análisis
 
-`command_parse_line()` recibe un array `uint32_t` y su longitud. Omite espacios ASCII y tabuladores al principio/final, separa palabras por esos mismos dos caracteres y no crea tokens vacíos. El nombre es el primer token; los siguientes forman los argumentos. La coincidencia distingue mayúsculas/minúsculas y no convierte Unicode a ASCII. Un nombre no ASCII no coincide con los identificadores registrados.
+`command_parse_line()` recibe un array `uint32_t` de una sola línea y su longitud. El intérprete retira primero los LF delimitadores, por lo que el parser no mezcla líneas. Omite espacios ASCII y tabuladores al principio/final, separa palabras por esos mismos dos caracteres y no crea tokens vacíos. El nombre es el primer token; los siguientes forman los argumentos. La coincidencia distingue mayúsculas/minúsculas y no convierte Unicode a ASCII. Un nombre no ASCII no coincide con los identificadores registrados.
 
 Cada token es `autarsys_text_span_t` (`data`, `length`) y referencia la línea original. `argument_text` contiene desde el primer argumento al último, preservando espacios y tabuladores internos y todos los puntos Unicode; no presupone NUL final. No se interpretan comillas, escapes, tuberías ni redirecciones.
 
