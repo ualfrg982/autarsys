@@ -4,7 +4,7 @@ Para implementar un comando nuevo, sigue la [guía de desarrollo de comandos](CO
 
 ## Estado
 
-El parser, el registro estático, el despacho genérico y los ocho comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command` y `char`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
+El parser, el registro estático, el despacho genérico y los nueve comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command`, `char` y `reboot`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
 
 ## Entrega de entrada
 
@@ -38,9 +38,12 @@ Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación 
 | `help` | `help` | Recorre el registro y presenta sintaxis/descripción, incluido él mismo. Los comandos nuevos aparecen al registrarse correctamente. |
 | `command` | `command` | Muestra `Which one?`. |
 | `char` | `char [character]` | Muestra el identificador interno del carácter Unicode indicado, por ejemplo `AUTARSYS_CHAR_N_TILDE`. Acepta un punto de código soportado como único argumento. |
+| `reboot` | `reboot` | Muestra `Restarting system.` y reinicia el equipo. No vuelve al prompt. |
 
 La tabla de `test` contiene 121 celdas: SPACE (sin píxeles) seguido de los 120 códigos 8–127; por ello son quince filas completas y una última fila de una celda. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
 
 Para añadir un comando, implementa su manejador bajo `kernel/command/builtin/`, declara el nombre/sintaxis/descripción y límites en `builtin.c`, y comprueba el resultado de registro. El manejador valida primero los parámetros semánticos y solo entonces produce salida con la API de terminal; devuelve `AUTARSYS_COMMAND_INVALID_PARAMETER` para que el intérprete emita el error común. No añadas entradas a una lista propia de `help`.
 
 `info` y el arranque comparten los datos de `kernel/console/system_banner.c`; solo cambia el origen del marcador. No se imprimen en `info` los mensajes internos de diagnóstico COM1.
+
+`reboot` llama a `system_reboot()` desde la capa de arquitectura: intenta el reset de CPU del i8042 y provoca un triple fault si el controlador no reinicia el equipo. El manejador no retorna, por lo que el bucle no abre otro prompt.

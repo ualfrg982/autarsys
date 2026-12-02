@@ -15,12 +15,12 @@ Autarsys es un sistema operativo educativo creado desde cero. No es una distribu
 
 ## Funcionalidades objetivo
 
-**PLANIFICADO:** terminal, teclado y pantalla; directorios y `home`; crear, editar, eliminar, buscar y recorrer archivos (`tree`); apagado y reinicio; logo de arranque; beep; brillo y volumen; reproducción musical; configuración del nombre de usuario y contraseña; restauración de datos; colores e información del equipo.
+**PLANIFICADO:** terminal, teclado y pantalla; directorios y `home`; crear, editar, eliminar, buscar y recorrer archivos (`tree`); apagado; logo de arranque; beep; brillo y volumen; reproducción musical; configuración del nombre de usuario y contraseña; restauración de datos; colores e información del equipo. **IMPLEMENTADO:** reinicio básico mediante el comando `reboot`.
 
-**IMPLEMENTADO PARCIALMENTE:** terminal gráfica interactiva conectada al teclado PS/2 mediante mapas ES/US, con línea editable de 256 puntos Unicode, marcadores, scroll y parser. Alt y AltGr mantienen estados distintos y comparten el mapa alternativo; hay teclas muertas acotadas, salto visual con Shift+Enter y evento Escape. Los comandos pueden cancelarse cooperativamente; durante su ejecución se descarta la entrada ordinaria. Están implementados `test`, `say`, `clear`, `color`, `info`, `help`, `command` y `char` sobre un registro centralizado. No hay shell completa, comandos interactivos, historial ni scrollback.
+**IMPLEMENTADO PARCIALMENTE:** terminal gráfica interactiva conectada al teclado PS/2 mediante mapas ES/US, con línea editable de 256 puntos Unicode, marcadores, scroll y parser. Alt y AltGr mantienen estados distintos y comparten el mapa alternativo; hay teclas muertas acotadas, salto visual con Shift+Enter y evento Escape. Los comandos pueden cancelarse cooperativamente; durante su ejecución se descarta la entrada ordinaria. Están implementados `test`, `say`, `clear`, `color`, `info`, `help`, `command`, `char` y `reboot` sobre un registro centralizado. No hay shell completa, comandos interactivos, historial ni scrollback.
 
 ## Estado actual
 
-El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×7, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, intérprete/registro y seis comandos básicos. AFS, VFS, shell completa, gestión de memoria y almacenamiento siguen pendientes.
+El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×7, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, intérprete/registro y nueve comandos integrados. AFS, VFS, shell completa, gestión de memoria y almacenamiento siguen pendientes.
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) y [ROADMAP.md](ROADMAP.md) para detalles y estados.

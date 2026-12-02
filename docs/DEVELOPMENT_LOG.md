@@ -139,3 +139,9 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 
 - **IMPLEMENTADO:** el salto visual que antes se activaba con Shift+Espacio ahora se activa con Shift+Enter. Enter sin Shift mantiene la confirmación y el procesamiento normal de la línea; Shift+Espacio vuelve a introducir un espacio.
 - **Validación:** no se ejecutaron pruebas ni compilaciones para este cambio puntual.
+
+## Comando de reinicio
+
+- **IMPLEMENTADO:** se añadió `reboot` sin argumentos y se registró junto con los demás built-ins. El manejador muestra una respuesta breve y llama a `system_reboot()`; no se abre un nuevo prompt.
+- **Arquitectura:** la capa x86-64 solicita reset por i8042 con espera acotada y recurre a un triple fault si el controlador no reinicia la CPU. La operación queda fuera del módulo de comandos.
+- **Validación:** `make -B kernel` y `make iso` finalizaron correctamente. QEMU UEFI arrancó la ISO; con `-no-reboot`, la secuencia de teclado `reboot` + Enter terminó la instancia tras solicitar el reset. No se comprobó visualmente el mensaje en pantalla.

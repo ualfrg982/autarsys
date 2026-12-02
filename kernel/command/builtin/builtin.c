@@ -11,7 +11,8 @@ static const autarsys_command_definition_t definitions[] = {
     {"info", "info", "Displays the system banner.", 0, 0, builtin_info},
     {"help", "help", "Lists registered commands.", 0, 0, builtin_help},
     {"command", "command", "Prompts for a command name.", 0, 0, builtin_command},
-    {"char", "char [character]", "Displays the internal name of a character.", 1, 1, builtin_char}
+    {"char", "char [character]", "Displays the internal name of a character.", 1, 1, builtin_char},
+    {"reboot", "reboot", "Restarts the system.", 0, 0, builtin_reboot}
 };
 
 bool builtin_commands_init(void) {

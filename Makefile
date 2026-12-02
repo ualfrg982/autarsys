@@ -34,6 +34,7 @@ SOURCES := \
     kernel/arch/x86_64/idt.c \
     kernel/arch/x86_64/pic.c \
     kernel/arch/x86_64/serial.c \
+    kernel/arch/x86_64/reboot.c \
     kernel/arch/x86_64/interrupts.S \
     kernel/drivers/ps2.c \
     kernel/input/keyboard.c \
@@ -51,6 +52,7 @@ SOURCES := \
     kernel/command/builtin/help.c \
     kernel/command/builtin/command.c \
     kernel/command/builtin/char.c \
+    kernel/command/builtin/reboot.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \

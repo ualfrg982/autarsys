@@ -11,5 +11,6 @@ autarsys_command_result_t builtin_info(const autarsys_command_context_t *context
 autarsys_command_result_t builtin_help(const autarsys_command_context_t *context);
 autarsys_command_result_t builtin_command(const autarsys_command_context_t *context);
 autarsys_command_result_t builtin_char(const autarsys_command_context_t *context);
+autarsys_command_result_t builtin_reboot(const autarsys_command_context_t *context);
 
 #endif

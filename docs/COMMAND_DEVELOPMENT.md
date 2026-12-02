@@ -46,6 +46,8 @@ Para salida usa `terminal_write_console()`, `terminal_write_console_line()`, `te
 
 Los manejadores reciben `autarsys_command_context_t`. Consulta `command_context_should_cancel(context)` antes de efectos y periódicamente durante trabajo largo. Si se solicita parar, termina en un punto seguro y devuelve `AUTARSYS_COMMAND_INTERRUPTED`; el intérprete imprime `<> Process interrupted.`. No bloquees esperando teclado ni llames al decodificador desde el comando: mientras corre un comando, la entrada normal se descarta y Escape se reserva para cancelarlo. Un futuro comando interactivo requiere diseñar primero una política explícita de propiedad y entrega de eventos.
 
+Un comando de terminación del sistema, como `reboot`, puede ser deliberadamente no retornable. Declara esa operación en una interfaz propia de sistema/arquitectura; el manejador debe validar parámetros, consultar cancelación antes del efecto irreversible y no asumir que el intérprete podrá mostrar otro prompt.
+
 ## Registro de cambios y verificación
 
 Mantén `COMMANDS.md` alineado con los comandos registrados, sintaxis, argumentos y efectos observables. Si cambia el parser, los spans, las reglas de separación, el registro, el resultado del manejador, la cancelación o el orden de apertura del siguiente prompt, actualiza esta guía, `COMMANDS.md` y la documentación de arquitectura/desarrollo afectada.
