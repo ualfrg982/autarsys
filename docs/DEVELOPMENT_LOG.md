@@ -152,3 +152,10 @@ Este registro inicial refleja inspección estática y no afirma que el kernel co
 - **Edición:** Backspace elimina un LF pendiente y restaura la posición anterior si continúa visible. Un bloque que termina en LF no provoca un avance de fila adicional al someterse.
 - **Documentación:** se actualizaron la guía de comandos, guía de desarrollo, arquitectura, decisiones, proyecto, roadmap y descripción de terminal/renderizado.
 - **Validación:** `make -B kernel` completó correctamente, sin advertencias. No se ejecutó ISO ni QEMU en esta modificación.
+
+## Comandos `record` y `play`
+
+- **IMPLEMENTADO:** `record` muestra `Recording...` y arma la captura de la siguiente entrada no vacía confirmada. El intérprete copia hasta 256 puntos Unicode (incluidos separadores LF) y después ejecuta esa misma secuencia. Una nueva captura reemplaza la previa y también puede contener comandos inválidos.
+- **IMPLEMENTADO:** `play` solicita el reenvío secuencial de las órdenes guardadas; las salidas vuelven a producirse al ejecutarlas, no se almacenan. Sin grabación muestra `No command recorded.`. Se evita recursión si el bloque guardado contiene `play`.
+- **Arquitectura:** callbacks en `autarsys_command_context_t` conectan manejadores con control de captura/reproducción del intérprete; no se invoca recursivamente el intérprete desde los built-ins.
+- **Validación:** `make -B kernel` completó correctamente sin advertencias; `nm -u build/autarsys.elf` no mostró símbolos sin resolver y `git diff --check` pasó. No se generó ISO ni se ejecutó QEMU.

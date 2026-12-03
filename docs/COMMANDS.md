@@ -4,7 +4,7 @@ Para implementar un comando nuevo, sigue la [guía de desarrollo de comandos](CO
 
 ## Estado
 
-El parser, el registro estático, el despacho genérico y los nueve comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command`, `char` y `reboot`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
+El parser, el registro estático, el despacho genérico y los once comandos integrados están **IMPLEMENTADOS**. `builtin_commands_init()` registra `test`, `say`, `clear`, `color`, `info`, `help`, `command`, `char`, `reboot`, `record` y `play`, en ese orden. Si un registro falla, la inicialización lo vacía y el arranque informa del error por COM1. El texto desconocido produce `<> Not a command.`; parámetros inválidos producen `<> Invalid parameter.`.
 
 ## Entrega de entrada
 
@@ -24,7 +24,7 @@ Cada token es `autarsys_text_span_t` (`data`, `length`) y referencia la línea o
 
 `command_registry_count()`, `command_registry_get()`, `command_registry_find()` y `command_registry_contains()` permiten consultar el registro, también para que `help` recorra las definiciones. No se reserva memoria dinámicamente. Los manejadores devuelven éxito o `AUTARSYS_COMMAND_INVALID_PARAMETER`; el intérprete centraliza los mensajes de error.
 
-Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación y un callback de cancelación. Debe consultar `command_context_should_cancel()` antes de efectos difíciles de revertir y periódicamente durante trabajo largo, devolviendo `AUTARSYS_COMMAND_INTERRUPTED` si se solicita parar. El intérprete muestra exactamente `<> Process interrupted.`. Escape solicita la cancelación; mientras corre un comando, caracteres, Enter y Backspace se consumen y descartan, y después se drena cualquier evento pendiente antes del siguiente `<User> `. Los comandos actuales no solicitan entrada interactiva; para añadirla en el futuro hará falta una política explícita de distribución de eventos. Escape queda reservado como cancelación general.
+Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación y callbacks para cancelación y control de grabación/reproducción. Debe consultar `command_context_should_cancel()` antes de efectos difíciles de revertir y periódicamente durante trabajo largo, devolviendo `AUTARSYS_COMMAND_INTERRUPTED` si se solicita parar. El intérprete muestra exactamente `<> Process interrupted.`. Escape solicita la cancelación; mientras corre un comando, caracteres, Enter y Backspace se consumen y descartan, y después se drena cualquier evento pendiente antes del siguiente `<User> `. `record` y `play` usan `command_context_request_recording()` y `command_context_request_playback()`; no procesan teclado ni invocan el intérprete desde el manejador. Los comandos actuales no solicitan entrada interactiva; para añadirla en el futuro hará falta una política explícita de distribución de eventos. Escape queda reservado como cancelación general.
 
 ## Comandos integrados
 
@@ -39,6 +39,8 @@ Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación 
 | `command` | `command` | Muestra `Which one?`. |
 | `char` | `char [character]` | Muestra el identificador interno del carácter Unicode indicado, por ejemplo `AUTARSYS_CHAR_N_TILDE`. Acepta un punto de código soportado como único argumento. |
 | `reboot` | `reboot` | Muestra `Restarting system.` y reinicia el equipo. No vuelve al prompt. |
+| `record` | `record` | Imprime `Recording...` y guarda en memoria la siguiente entrada no vacía confirmada, incluidas sus líneas separadas con Shift+Enter. El bloque se ejecuta normalmente al guardarse; una entrada nueva reemplaza la grabación anterior. |
+| `play` | `play` | Ejecuta secuencialmente el último bloque guardado. Repite órdenes, no sus resultados previos. Si no hay grabación, imprime `No command recorded.`. Un `play` dentro de una reproducción no inicia recursión. |
 
 La tabla de `test` contiene 121 celdas: SPACE (sin píxeles) seguido de los 120 códigos 8–127; por ello son quince filas completas y una última fila de una celda. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
 
@@ -47,3 +49,5 @@ Para añadir un comando, implementa su manejador bajo `kernel/command/builtin/`,
 `info` y el arranque comparten los datos de `kernel/console/system_banner.c`; solo cambia el origen del marcador. No se imprimen en `info` los mensajes internos de diagnóstico COM1.
 
 `reboot` llama a `system_reboot()` desde la capa de arquitectura: intenta el reset de CPU del i8042 y provoca un triple fault si el controlador no reinicia el equipo. El manejador no retorna, por lo que el bucle no abre otro prompt.
+
+`record` usa una solicitud del contexto de comando para armar una captura de un solo uso. El intérprete copia el siguiente bloque de puntos Unicode no vacío (máximo 256, con LF incluidos) antes de ejecutarlo; las líneas vacías no consumen la captura. Puede guardarse texto que luego resulte ser un comando desconocido o inválido. `play` solicita al intérprete volver a despachar la copia almacenada dentro del mismo procesamiento, sin generar otro prompt ni guardar la salida resultante. La grabación es volátil y se pierde al reiniciar. Si un comando almacenado es `play`, esa llamada se ignora durante la reproducción para evitar recursión.

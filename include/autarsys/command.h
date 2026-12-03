@@ -32,14 +32,21 @@ typedef enum {
 } autarsys_command_result_t;
 
 typedef bool (*autarsys_command_cancel_callback_t)(void *userdata);
+typedef void (*autarsys_command_record_callback_t)(void *userdata);
+typedef bool (*autarsys_command_play_callback_t)(void *userdata);
 
 typedef struct {
     const autarsys_command_invocation_t *invocation;
     autarsys_command_cancel_callback_t cancellation_requested;
     void *cancellation_userdata;
+    autarsys_command_record_callback_t request_recording;
+    autarsys_command_play_callback_t request_playback;
+    void *command_control_userdata;
 } autarsys_command_context_t;
 
 bool command_context_should_cancel(const autarsys_command_context_t *context);
+void command_context_request_recording(const autarsys_command_context_t *context);
+bool command_context_request_playback(const autarsys_command_context_t *context);
 
 typedef autarsys_command_result_t (*autarsys_command_handler_t)(
     const autarsys_command_context_t *context);

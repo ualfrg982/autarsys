@@ -53,6 +53,8 @@ SOURCES := \
     kernel/command/builtin/command.c \
     kernel/command/builtin/char.c \
     kernel/command/builtin/reboot.c \
+    kernel/command/builtin/record.c \
+    kernel/command/builtin/play.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
     kernel/console/font5x7.c \

@@ -12,7 +12,9 @@ static const autarsys_command_definition_t definitions[] = {
     {"help", "help", "Lists registered commands.", 0, 0, builtin_help},
     {"command", "command", "Prompts for a command name.", 0, 0, builtin_command},
     {"char", "char [character]", "Displays the internal name of a character.", 1, 1, builtin_char},
-    {"reboot", "reboot", "Restarts the system.", 0, 0, builtin_reboot}
+    {"reboot", "reboot", "Restarts the system.", 0, 0, builtin_reboot},
+    {"record", "record", "Records the next submitted command sequence.", 0, 0, builtin_record},
+    {"play", "play", "Executes the recorded command sequence.", 0, 0, builtin_play}
 };
 
 bool builtin_commands_init(void) {
