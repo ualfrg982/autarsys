@@ -121,18 +121,6 @@ void kmain(void) {
     system_banner_write_system();
     terminal_write_system_line("");
 
-    terminal_set_foreground(AUTARSYS_COLOR_GREEN);
-    terminal_write_system_line("KERNEL INITIALIZED");
-    terminal_write_system_line("Architecture : x86-64");
-    terminal_write_system_line("Bootloader   : Limine");
-    terminal_write_system_line("Filesystem   : AutarsysFS (planned)");
-    terminal_write_system_line("Kernel mode  : single / monolithic");
-    terminal_write_system_line("");
-
-    terminal_set_foreground(AUTARSYS_COLOR_YELLOW);
-    terminal_write_system_line("Milestone 0.1 reached.");
-    terminal_write_system_line("Next: shell and memory manager.");
-    terminal_write_system_line("");
     terminal_set_foreground(AUTARSYS_COLOR_WHITE);
     terminal_begin_input();
 
