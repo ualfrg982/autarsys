@@ -4,7 +4,7 @@ Los estados describen el código y las validaciones registradas. **IMPLEMENTADO*
 
 ## 0.1 — Arranque y consola (**IMPLEMENTADO Y VALIDADO EN QEMU**)
 
-Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, fuente Autarsys Mono 5×7 con charset interno de 7 bits, conversión UTF-8, paleta lógica fija de ocho colores, renderizado 2× y consola gráfica. La terminal interactiva y su consolidación (marcadores, wrap y scroll) se encuentran en 0.2.
+Limine base revision 3, kernel C freestanding, framebuffer RGB32, salida COM1, fuente Autarsys Mono 5×8 con charset interno de 7 bits, conversión UTF-8, paleta lógica fija de ocho colores, renderizado 2× y consola gráfica. La resolución solicitada es provisionalmente 1200×720×32 (100×40 celdas). La terminal interactiva y su consolidación (marcadores, wrap y scroll) se encuentran en 0.2.
 
 ## 0.2 — CPU, teclado y shell (**IMPLEMENTADO PARCIALMENTE**)
 

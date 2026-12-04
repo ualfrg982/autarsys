@@ -57,7 +57,7 @@ SOURCES := \
     kernel/command/builtin/play.c \
     kernel/console/charset.c \
     kernel/console/framebuffer.c \
-    kernel/console/font5x7.c \
+    kernel/console/font5x8.c \
     kernel/console/graphics.c \
     kernel/console/system_banner.c \
     kernel/console/terminal.c \

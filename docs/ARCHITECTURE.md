@@ -5,7 +5,7 @@ Las etiquetas indican estado del repositorio: **IMPLEMENTADO**, **PLANIFICADO**,
 ## Base actual
 
 - **IMPLEMENTADO:** kernel freestanding C x86-64 con `kmain`, enlazado en dirección higher-half mediante `linker.ld`.
-- **IMPLEMENTADO:** solicitudes Limine base revision 3 y framebuffer RGB32; COM1; fuente Autarsys Mono 5×7, charset interno de 7 bits, conversión UTF-8, paleta de ocho colores y terminal 2× con wrap y scroll. La terminal ofrece marcadores `<Autarsys>`, `<User>` y `<>`, acepta eventos Unicode ES/US y mantiene un bloque editable de hasta 256 puntos. El submit entrega una copia Unicode al intérprete antes de mostrar la siguiente entrada. Parser y registro estático despachan once comandos integrados, incluidos `reboot`, `record` y `play`.
+- **IMPLEMENTADO:** solicitudes Limine base revision 3 y framebuffer RGB32; COM1; fuente Autarsys Mono 5×8, charset interno de 7 bits, conversión UTF-8, paleta de ocho colores y terminal 2× con wrap y scroll. La terminal ofrece marcadores `<Autarsys>`, `<User>` y `<>`, acepta eventos Unicode ES/US y mantiene un bloque editable de hasta 256 puntos. El submit entrega una copia Unicode al intérprete antes de mostrar la siguiente entrada. Parser y registro estático despachan once comandos integrados, incluidos `reboot`, `record` y `play`.
 - **IMPLEMENTADO:** E/S x86 mediante puertos, IDT de 256 entradas y puertas de interrupción, PIC 8259 remapeado con IRQ inicialmente enmascaradas, IRQ1 del i8042 con traducción de Set 1 y cola SPSC fija de scancodes. Solo IRQ1 se habilita; el resto de vectores apunta a una parada segura.
 - **IMPLEMENTADO:** decodificador Set 1 independiente del mapa, estado de Shift/Caps/Ctrl/Alt izquierdo/AltGr y mapas ES/US; el consumidor obtiene eventos Unicode, Enter, Backspace o Escape. Incluye niveles AltGr, tecla ISO adicional ES y composición acotada de acento agudo/diéresis. La selección predeterminada es ES.
 - **IMPLEMENTADO:** primitivas locales `memset`, `memcpy`, `memmove`, `memcmp` y `strlen`.
@@ -13,7 +13,7 @@ Las etiquetas indican estado del repositorio: **IMPLEMENTADO**, **PLANIFICADO**,
 
 ## Capas previstas
 
-1. UEFI y Limine cargan el kernel ELF. La configuración actual solicita resolución 1024×768×32.
+1. UEFI y Limine cargan el kernel ELF. La configuración solicita provisionalmente 1200×720×32; con celdas físicas de 12×18 caben 100 columnas por 40 filas.
 2. **IMPLEMENTADO PARCIALMENTE:** IDT, puertas por defecto seguras, PIC 8259 y recepción IRQ1. **PLANIFICADO:** GDT propia, excepciones, temporizador y memoria.
 3. **IMPLEMENTADO PARCIALMENTE:** consola/framebuffer, fuente/charset, entrada PS/2 Unicode, edición/scroll y marcadores. Enter entrega el bloque de líneas al intérprete antes de abrir otra entrada. Parser y registro estático central despachan once built-ins desde `kernel/command/builtin/`; `help` consulta los metadatos registrados, `info` reutiliza el banner compartido y `record`/`play` guardan y repiten un bloque de comandos acotado. El intérprete mantiene los errores genéricos. No hay shell completa, historial ni scrollback. Framebuffer RGB32 usa coordenadas físicas y pitch de Limine; COM1 conserva diagnósticos de arranque.
 4. **PLANIFICADO:** API de bloques independiente de dispositivo.

@@ -21,6 +21,6 @@ Autarsys es un sistema operativo educativo creado desde cero. No es una distribu
 
 ## Estado actual
 
-El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×7, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, intérprete/registro y once comandos integrados. AFS, VFS, shell completa, gestión de memoria y almacenamiento siguen pendientes.
+El código fuente implementa la entrada del kernel, framebuffer RGB32, Autarsys Mono 5×8, charset UTF-8, paleta de 8 colores, renderizado 2×, terminal editable con marcadores y scroll, teclado PS/2 con mapas ES/US, intérprete/registro y once comandos integrados. La resolución 1200×720 es provisional. AFS, VFS, shell completa, gestión de memoria y almacenamiento siguen pendientes.
 
 Consulta [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) y [ROADMAP.md](ROADMAP.md) para detalles y estados.

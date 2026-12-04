@@ -28,7 +28,7 @@ static int ready;
 
 static void draw_character(uint64_t column, uint64_t row, uint8_t code) {
     if (column >= columns || row >= rows) return;
-    const uint8_t *glyph = font5x7_get(code);
+    const uint8_t *glyph = font5x8_get(code);
     const uint64_t origin_x = column * CELL_WIDTH_PHYSICAL;
     const uint64_t origin_y = row * CELL_HEIGHT_PHYSICAL;
     const uint32_t foreground_rgb = graphics_color_to_rgb(foreground);

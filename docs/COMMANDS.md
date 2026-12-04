@@ -30,7 +30,7 @@ Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación 
 
 | Comando | Sintaxis | Comportamiento |
 |---|---|---|
-| `test` | `test` | Recorre los códigos internos en orden e imprime SPACE más los glifos 8–127, en filas de hasta ocho celdas. Excluye los demás controles. |
+| `test` | `test` | Imprime en orden los 120 glifos de los códigos internos 8–127, en 15 filas de ocho. Omite completamente la fila de controles 0–7, incluido SPACE (índice 2). |
 | `say` | `say [text]` | Emite el tramo original de argumentos en una línea, preservando puntos Unicode y espacios internos. Acepta hasta `AUTARSYS_COMMAND_MAX_ARGUMENTS` tokens, limitado además por la línea de 256 puntos. |
 | `clear` | `clear` | Limpia el framebuffer y reinicia el cursor; conserva el primer plano. El bucle muestra después un único `<User> `. |
 | `color` | `color [color]` | Cambia el primer plano para lo que se dibuje a continuación. Nombres: `white`, `red`, `green`, `blue`, `yellow`, `magenta`, `cyan`. `black` queda reservado al fondo. |
@@ -42,7 +42,7 @@ Cada manejador recibe `autarsys_command_context_t`, que contiene la invocación 
 | `record` | `record` | Imprime `Recording...` y guarda en memoria la siguiente entrada no vacía confirmada, incluidas sus líneas separadas con Shift+Enter. El bloque se ejecuta normalmente al guardarse; una entrada nueva reemplaza la grabación anterior. |
 | `play` | `play` | Ejecuta secuencialmente el último bloque guardado. Repite órdenes, no sus resultados previos. Si no hay grabación, imprime `No command recorded.`. Un `play` dentro de una reproducción no inicia recursión. |
 
-La tabla de `test` contiene 121 celdas: SPACE (sin píxeles) seguido de los 120 códigos 8–127; por ello son quince filas completas y una última fila de una celda. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
+La tabla de `test` contiene exactamente los 120 códigos 8–127 del charset, agrupados en quince filas de ocho. No imprime SPACE ni ningún otro código 0–7. La lista se obtiene directamente de los códigos Autarsys, no de ASCII/Unicode.
 
 Para añadir un comando, implementa su manejador bajo `kernel/command/builtin/`, declara el nombre/sintaxis/descripción y límites en `builtin.c`, y comprueba el resultado de registro. El manejador valida primero los parámetros semánticos y solo entonces produce salida con la API de terminal; devuelve `AUTARSYS_COMMAND_INVALID_PARAMETER` para que el intérprete emita el error común. No añadas entradas a una lista propia de `help`.
 

@@ -5,7 +5,7 @@
 
 #define AUTARSYS_CHAR_COUNT 128u
 #define AUTARSYS_FONT_WIDTH 5u
-#define AUTARSYS_FONT_HEIGHT 7u
+#define AUTARSYS_FONT_HEIGHT 8u
 #define AUTARSYS_FONT_NAME "Autarsys Mono"
 
 typedef enum autarsys_char_code {
@@ -135,10 +135,10 @@ typedef enum autarsys_char_code {
     AUTARSYS_CHAR_CHECKERBOARD = 123,
     AUTARSYS_CHAR_HASH = 124,
     AUTARSYS_CHAR_NOT = 125,
-    AUTARSYS_CHAR_HEART = 126,
-    AUTARSYS_CHAR_SMILEY = 127,
+    AUTARSYS_CHAR_MIDDLE_DOT = 126,
+    AUTARSYS_CHAR_TILDE = 127,
 } autarsys_char_code_t;
 
-const uint8_t *font5x7_get(uint8_t code);
+const uint8_t *font5x8_get(uint8_t code);
 
 #endif

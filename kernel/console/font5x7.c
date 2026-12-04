@@ -1,7 +1,7 @@
 #include <autarsys/font.h>
 
-/* Autarsys Mono glyphs: seven rows, five active bits per row. */
-static const uint8_t glyphs[AUTARSYS_CHAR_COUNT][AUTARSYS_FONT_HEIGHT] = {
+/* Obsolete 5x7 font archive. This source is intentionally excluded from Makefile. */
+static const uint8_t glyphs[AUTARSYS_CHAR_COUNT][7] = {
     [AUTARSYS_CHAR_NUL] = {0, 0, 0, 0, 0, 0, 0},
     [AUTARSYS_CHAR_DEL] = {0, 0, 0, 0, 0, 0, 0},
     [AUTARSYS_CHAR_SPACE] = {0, 0, 0, 0, 0, 0, 0},
@@ -128,8 +128,8 @@ static const uint8_t glyphs[AUTARSYS_CHAR_COUNT][AUTARSYS_FONT_HEIGHT] = {
     [AUTARSYS_CHAR_CHECKERBOARD] = {21, 10, 21, 10, 21, 10, 21},
     [AUTARSYS_CHAR_HASH] = {10, 10, 31, 10, 31, 10, 10},
     [AUTARSYS_CHAR_NOT] = {0, 0, 0, 31, 1, 1, 0},
-    [AUTARSYS_CHAR_HEART] = {0, 10, 31, 31, 14, 4, 0},
-    [AUTARSYS_CHAR_SMILEY] = {0, 0, 10, 0, 17, 14, 0},
+    [126] = {0, 10, 31, 31, 14, 4, 0},
+    [127] = {0, 0, 10, 0, 17, 14, 0},
 };
 
 const uint8_t *font5x7_get(uint8_t code) {
