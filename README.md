@@ -1,4 +1,4 @@
-# Autarsys — punto de partida
+# Autarsys
 
 Autarsys es un sistema operativo educativo x86-64 desarrollado desde cero. El objetivo es un sistema cerrado, de un único usuario, con kernel monolítico sencillo, CLI propia y un sistema de archivos propio. No pretende ser compatible con Linux ni ejecutar aplicaciones de otros sistemas.
 
@@ -9,7 +9,7 @@ Autarsys es un sistema operativo educativo x86-64 desarrollado desde cero. El ob
 - Arquitectura: x86-64.
 - Arranque: UEFI + Limine.
 - Kernel: monolítico, inicialmente sin multitarea.
-- Usuario: uno. No habrá permisos Unix ni cuentas `root`/usuario en la primera versión.
+- Usuario: uno. No habrá permisos Unix ni cuentas `root`/usuario.
 - Consola: CLI propia sobre framebuffer.
 - Sistema de archivos de datos: formato propio provisionalmente llamado **AutarsysFS (AFS)**.
 - Partición de arranque UEFI: FAT32, solo para que el firmware/bootloader localice los ficheros de arranque.
